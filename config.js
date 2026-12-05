@@ -4,8 +4,8 @@
   INSTAGRAM: '',
   RESPONSAVEL: '',
   EMAIL: '',
-  ENDERECO: '[ENDEREÇO]',
-  DOCUMENTO: '[CPF/CNPJ]',
+  ENDERECO: 'Av. Sílvio Avidos, 1049, Apto 301 · Colatina/ES · CEP 29703-131',
+  DOCUMENTO: 'CNPJ 14.558.681/0001-12',
   // Chave pública de recebimento Pix. Deixe vazia para ocultar a opção.
   PIX_CHAVE: 'dbb181e0-5915-41bf-a8ef-0a2632b0673a',
   PIX_NOME: 'PAULA LUIZA P LUCCHI',
