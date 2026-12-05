@@ -2,7 +2,7 @@
   // Número comercial em formato internacional, só dígitos.
   WHATSAPP: '5527999470153',
   INSTAGRAM: '',
-  RESPONSAVEL: '',
+  RESPONSAVEL: 'Paula Luiza Pereira Lucchi',
   EMAIL: '',
   ENDERECO: 'Av. Sílvio Avidos, 1049, Apto 301 · Colatina/ES · CEP 29703-131',
   DOCUMENTO: 'CNPJ 14.558.681/0001-12',
