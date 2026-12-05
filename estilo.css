@@ -58,7 +58,7 @@ button:disabled{cursor:default;opacity:.6}
 #catalogo{border-top:1px solid var(--borda);scroll-margin-top:1rem}
 .cabecalho{display:flex;align-items:baseline;justify-content:space-between;gap:.6rem 1rem;flex-wrap:wrap;margin-bottom:1.6rem}
 .filtros{justify-content:flex-start}
-.filtros h2{flex:1 0 100%}
+.filtros-titulo{display:flex;align-items:center;justify-content:space-between;gap:.6rem 1rem;flex-wrap:wrap;width:100%}
 .filtros label{display:grid;gap:.22rem;font-size:.85rem}
 .grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem 1rem}
 .card{position:relative;min-width:0}
@@ -97,6 +97,13 @@ dialog::backdrop{background:color-mix(in srgb, var(--tinta) 65%, transparent)}
 .totais{margin:1rem 0}
 .totais div{display:flex;justify-content:space-between;gap:.5rem}
 .gaveta textarea{resize:vertical}
+.pix-dados{display:grid;gap:.55rem;margin:1rem 0;padding:1rem;border:1px solid var(--borda)}
+.pix-dados p{margin:0}
+.pix-dados strong{display:block;color:var(--tinta);font-size:1.5rem}
+.pix-dados img{display:block;width:auto;max-width:100%;height:auto;justify-self:center;margin:.4rem 0;background:#fff}
+.pix-copia-manual{display:grid;gap:.4rem}
+.pix-dados textarea{width:100%;font-family:monospace;font-size:.85rem;overflow-wrap:anywhere}
+.pix-voltar{margin-top:.6rem}
 body:has(dialog[open]){overflow:hidden}
 .texto{max-width:800px}
 .texto h1{font-size:clamp(2.6rem,7vw,4.5rem);letter-spacing:-.05em;margin:.7rem 0 1.3rem}

@@ -42,7 +42,7 @@
     "preco": 245.9,
     "preco_antigo": "",
     "estoque": 5,
-    "destaque": "sim",
+    "destaque": "nao",
     "descricao": "Limpa cabelos longos com pontas finas e ajuda a deixar o comprimento mais forte e brilhante.",
     "modo_de_uso": "Massageie no couro cabeludo molhado até espumar e enxágue bem.",
     "foto_url": "fotos/pro-shampoo-750ml.jpg"
@@ -66,7 +66,7 @@
     "preco": 160.0,
     "preco_antigo": "",
     "estoque": 5,
-    "destaque": "nao",
+    "destaque": "sim",
     "descricao": "Creme renovador para cabelos longos com pontas finas. Ajuda a alinhar o comprimento e oferece proteção térmica.",
     "modo_de_uso": "Aplique uma pequena quantidade no comprimento e nas pontas do cabelo limpo e úmido. Finalize sem enxaguar.",
     "foto_url": "fotos/pro-leavein-150ml.jpg"
@@ -174,7 +174,7 @@
     "preco": 299.9,
     "preco_antigo": "",
     "estoque": 5,
-    "destaque": "sim",
+    "destaque": "nao",
     "descricao": "Tratamento com óleos para devolver maciez e brilho aos fios, preservando o movimento.",
     "modo_de_uso": "Nos fios lavados e molhados, aplique do comprimento às pontas. Deixe agir de 2 a 5 minutos e enxágue.",
     "foto_url": "fotos/dark-mascara-500ml.jpg"
@@ -222,7 +222,7 @@
     "preco": 289.9,
     "preco_antigo": "",
     "estoque": 5,
-    "destaque": "nao",
+    "destaque": "sim",
     "descricao": "Shampoo que limpa suavemente e deixa os fios macios, brilhantes e com movimento.",
     "modo_de_uso": "Massageie nos cabelos molhados, deixe espumar e enxágue. Repita se necessário.",
     "foto_url": "fotos/dark-shampoo-1l.jpg"
@@ -258,7 +258,7 @@
     "preco": 295.0,
     "preco_antigo": "",
     "estoque": 5,
-    "destaque": "nao",
+    "destaque": "sim",
     "descricao": "Condicionador leve para diferentes tipos de cabelo. Facilita o desembaraço e deixa os fios sedosos e com movimento.",
     "modo_de_uso": "Depois de lavar, retire o excesso de água, aplique do meio às pontas e enxágue bem.",
     "foto_url": "fotos/dark-cond-1l.jpg"
@@ -318,7 +318,7 @@
     "preco": 235.9,
     "preco_antigo": "",
     "estoque": 5,
-    "destaque": "sim",
+    "destaque": "nao",
     "descricao": "Limpa suavemente os cabelos coloridos e ajuda a preservar a vivacidade e o brilho da cor.",
     "modo_de_uso": "Distribua nos fios molhados, massageie até espumar e enxágue bem.",
     "foto_url": "fotos/vitamino-shampoo-750ml.jpg"
@@ -358,5 +358,65 @@
     "descricao": "Máscara cremosa para fios danificados. Ajuda a reduzir o aspecto áspero do comprimento e devolve maciez e brilho.",
     "modo_de_uso": "Após o shampoo, retire o excesso de água e aplique do meio às pontas. Deixe agir de 3 a 5 minutos e enxágue.",
     "foto_url": "fotos/absolut-mascara-250g.jpg"
+  },
+  {
+    "id": "keratin-mascara-250ml",
+    "nome": "Máscara Antifrizz Keratin Alpha Sleek 250 ml — L’Oréal Professionnel",
+    "categoria": "Máscara",
+    "preco": 295.9,
+    "preco_antigo": "",
+    "estoque": 4,
+    "destaque": "nao",
+    "descricao": "Máscara cremosa de tratamento que nutre os fios e ajuda a reduzir o frizz e a dar brilho.",
+    "modo_de_uso": "Após o shampoo, distribua nos fios úmidos. Deixe agir por 5 minutos e enxágue bem.",
+    "foto_url": "fotos/keratin-mascara-250ml.jpg"
+  },
+  {
+    "id": "keratin-mascara-500ml",
+    "nome": "Máscara Antifrizz Keratin Alpha Sleek 500 ml — L’Oréal Professionnel",
+    "categoria": "Máscara",
+    "preco": 395.9,
+    "preco_antigo": "",
+    "estoque": 4,
+    "destaque": "nao",
+    "descricao": "Máscara cremosa de tratamento que nutre os fios e ajuda a reduzir o frizz e a dar brilho.",
+    "modo_de_uso": "Após o shampoo, distribua nos fios úmidos. Deixe agir por 5 minutos e enxágue bem.",
+    "foto_url": "fotos/keratin-mascara-500ml.jpg"
+  },
+  {
+    "id": "keratin-shampoo-300ml",
+    "nome": "Shampoo Antifrizz Keratin Alpha Sleek 300 ml — L’Oréal Professionnel",
+    "categoria": "Shampoo",
+    "preco": 239.9,
+    "preco_antigo": "",
+    "estoque": 7,
+    "destaque": "nao",
+    "descricao": "Shampoo sem sulfatos que limpa suavemente e ajuda a deixar os fios mais macios, brilhantes e com menos frizz.",
+    "modo_de_uso": "Massageie no couro cabeludo molhado, espalhe pelo comprimento e enxágue bem.",
+    "foto_url": "fotos/keratin-shampoo-300ml.jpg"
+  },
+  {
+    "id": "keratin-shampoo-500ml",
+    "nome": "Shampoo Antifrizz Keratin Alpha Sleek 500 ml — L’Oréal Professionnel",
+    "categoria": "Shampoo",
+    "preco": 355.0,
+    "preco_antigo": "",
+    "estoque": 4,
+    "destaque": "nao",
+    "descricao": "Shampoo sem sulfatos que limpa suavemente e ajuda a deixar os fios mais macios, brilhantes e com menos frizz.",
+    "modo_de_uso": "Massageie no couro cabeludo molhado, espalhe pelo comprimento e enxágue bem.",
+    "foto_url": "fotos/keratin-shampoo-500ml.jpg"
+  },
+  {
+    "id": "keratin-smooth-transformer-200ml",
+    "nome": "Tratamento Antifrizz Keratin Alpha Sleek Smooth Transformer 200 ml — L’Oréal Professionnel",
+    "categoria": "Tratamento",
+    "preco": 255.0,
+    "preco_antigo": "",
+    "estoque": 8,
+    "destaque": "nao",
+    "descricao": "Tratamento cremoso ativado pelo calor que ajuda a alinhar os fios, controlar o frizz e facilitar a finalização.",
+    "modo_de_uso": "Uma vez por semana, após o shampoo, aplique nos fios úmidos. Aguarde de 10 a 15 minutos, enxágue e seque com secador.",
+    "foto_url": "fotos/keratin-smooth-transformer-200ml.jpg"
   }
 ]

@@ -4,6 +4,9 @@ let carrinho = new Map();
 let cupom = '';
 let ajustes = '';
 let enviando = false;
+let pedidoPix = null;
+let esperaBusca;
+const chavePix = CONFIG.PIX_CHAVE.trim();
 const ids = new Map();
 const eventos = [];
 
@@ -53,15 +56,33 @@ function cartao(produto) {
 function montarCatalogo() {
   const categoria = $('categoria').value;
   const busca = normalizar($('busca').value);
+  const filtrando = Boolean(categoria || busca);
   const ordem = $('ordem').value;
   const visiveis = produtos.filter(produto => (!categoria || categoria === produto.categoria) &&
     normalizar([produto.nome, produto.categoria, produto.descricao].join(' ')).includes(busca));
   if (ordem) visiveis.sort((a, b) => ordem === 'asc' ? a.preco - b.preco : b.preco - a.preco);
+  $('secao-destaques').hidden = filtrando;
+  $('limpar-filtro').hidden = !filtrando;
+  $('catalogo-titulo').textContent = filtrando ? `${categoria || 'Resultados da busca'} (${visiveis.length})` : 'Todos os produtos';
   $('produtos').innerHTML = visiveis.map(cartao).join('');
   $('resultado').textContent = visiveis.length ? visiveis.length + (visiveis.length === 1 ? ' produto' : ' produtos') : 'Nenhum produto encontrado.';
   $('categorias').querySelectorAll('button').forEach(botao => {
     botao.setAttribute('aria-pressed', String(botao.dataset.categoria === categoria));
   });
+}
+
+function rolarPara(id) {
+  const movimentoReduzido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  $(id).scrollIntoView({ behavior: movimentoReduzido ? 'auto' : 'smooth' });
+}
+
+function limparFiltros(foco) {
+  clearTimeout(esperaBusca);
+  $('categoria').value = '';
+  $('busca').value = '';
+  montarCatalogo();
+  foco.focus({ preventScroll: true });
+  rolarPara('categorias');
 }
 
 function abrirProduto(produto) {
@@ -140,6 +161,25 @@ function atualizarTotais() {
   $('desconto').textContent = '− ' + moeda(desconto);
   $('linha-desconto').hidden = !desconto;
   $('total').textContent = moeda(total);
+  atualizarPagamento(total);
+}
+
+function atualizarPagamento(total = resumo().total) {
+  const entrega = $('retirada').value === 'Combinar entrega';
+  const possuiPix = Boolean(chavePix);
+  $('opcao-pix').hidden = !possuiPix;
+  $('opcao-pix').disabled = !possuiPix || entrega || total <= 0;
+  $('opcao-retirada').disabled = entrega;
+  const pagamento = $('pagamento');
+  if (pagamento.selectedOptions[0]?.disabled) pagamento.selectedIndex = 0;
+  const pix = pagamento.value === 'Pix';
+  $('finalizar').textContent = pix ? 'Gerar QR Code Pix' : 'Finalizar pelo WhatsApp';
+  $('pagamento-aviso').textContent = pix
+    ? 'A loja confirma o pedido quando recebe e confere o comprovante.'
+    : entrega
+      ? 'A loja confirma estoque e frete pelo WhatsApp antes do pagamento.' +
+        (possuiPix ? ' O QR Code do site está disponível para retirada no salão.' : '')
+      : 'A loja confirma o estoque e o pagamento pelo WhatsApp.';
 }
 
 function montarCarrinho() {
@@ -185,7 +225,7 @@ async function registrar(formulario, dados) {
   }
 }
 
-async function finalizar(evento) {
+function finalizar(evento) {
   evento.preventDefault();
   if (!carrinho.size || enviando) return;
   const nome = $('nome').value.trim();
@@ -204,40 +244,112 @@ async function finalizar(evento) {
   const retirada = $('retirada').value;
   const pagamento = $('pagamento').value;
   const observacao = $('observacao').value.trim();
+  const dados = { itens, total: moeda(total), retirada, pagamento, nome: nome.split(/\s+/)[0] };
   const mensagem = ['Olá, Paula! Quero confirmar este pedido:', '', itens, '',
     'Subtotal: ' + moeda(subtotal), desconto ? 'Cupom ' + cupom + ': − ' + moeda(desconto) : '',
-    'Total dos produtos: ' + moeda(total), 'Recebimento: ' + retirada, 'Pagamento: ' + pagamento,
+    'Total dos produtos: ' + dados.total, 'Recebimento: ' + retirada, 'Pagamento: ' + pagamento,
     'Nome: ' + nome, observacao ? 'Observação: ' + observacao : ''].filter((linha, i) => linha || i === 1 || i === 3).join('\n');
-  enviando = true;
-  $('finalizar').disabled = true;
-  const formulario = formularioPedido();
-  if (formulario) {
-    $('carrinho-aviso').textContent = 'Preparando pedido para o WhatsApp…';
-    await registrar(formulario, { itens, total: moeda(total), retirada, pagamento, nome: nome.split(/\s+/)[0] });
+  if (pagamento === 'Pix') {
+    if ($('opcao-pix').disabled) return;
+    try {
+      const sorteio = crypto.getRandomValues(new Uint8Array(10));
+      const txid = 'PL' + Array.from(sorteio, byte => byte.toString(16).padStart(2, '0')).join('').toUpperCase();
+      const codigo = gerarCodigoPix({ chave: chavePix, nome: CONFIG.PIX_NOME, cidade: CONFIG.PIX_CIDADE, total, txid });
+      $('pix-qr').src = imagemPix(codigo);
+      $('pix-total').textContent = dados.total;
+      $('pix-codigo').value = codigo;
+      $('pix-copia-manual').hidden = true;
+      $('pix-aviso').textContent = '';
+      pedidoPix = { dados, mensagem: mensagem + '\nIdentificador Pix: ' + txid + '\nVou anexar o comprovante aqui.' };
+      $('carrinho-conteudo').hidden = true;
+      $('pix-pagamento').hidden = false;
+      $('carrinho').setAttribute('aria-labelledby', 'pix-titulo');
+      $('carrinho').scrollTop = 0;
+      $('pix-titulo').focus();
+    } catch {
+      $('carrinho-aviso').textContent = 'O Pix está indisponível. Escolha outra forma de pagamento.';
+    }
+    return;
   }
-  contar('finalizar-pedido');
-  // Navegar na própria aba evita bloqueio de pop-up depois do envio assíncrono.
-  location.assign(whatsapp(mensagem));
-  enviando = false;
-  $('finalizar').disabled = false;
-  $('carrinho-aviso').textContent = '';
+  enviarPedido(dados, mensagem);
 }
 
-$('categorias').innerHTML = categorias.map(categoria => `<button type="button" data-categoria="${categoria}" aria-pressed="false">${categoria}</button>`).join('');
-$('categoria').innerHTML = '<option value="">Todas</option>' + categorias.map(categoria => `<option>${categoria}</option>`).join('');
+async function enviarPedido(dados, mensagem) {
+  if (enviando) return;
+  enviando = true;
+  $('finalizar').disabled = true;
+  $('pix-enviar').disabled = true;
+  const aviso = $(dados.pagamento === 'Pix' ? 'pix-aviso' : 'carrinho-aviso');
+  try {
+    const formulario = formularioPedido();
+    if (formulario) {
+      aviso.textContent = 'Preparando pedido para o WhatsApp…';
+      await registrar(formulario, dados);
+    }
+    contar('finalizar-pedido');
+    // Navegar na própria aba evita bloqueio de pop-up depois do envio assíncrono.
+    location.assign(whatsapp(mensagem));
+  } finally {
+    enviando = false;
+    $('finalizar').disabled = false;
+    $('pix-enviar').disabled = false;
+    aviso.textContent = '';
+  }
+}
+
+async function copiarPix() {
+  const campo = $('pix-codigo');
+  try {
+    await navigator.clipboard.writeText(campo.value);
+    $('pix-aviso').textContent = 'Código Pix copiado.';
+  } catch {
+    $('pix-copia-manual').hidden = false;
+    campo.focus();
+    campo.select();
+    $('pix-aviso').textContent = 'Código selecionado. Use a opção Copiar do seu dispositivo.';
+  }
+}
+
+function voltarAoCarrinho() {
+  pedidoPix = null;
+  $('pix-pagamento').hidden = true;
+  $('pix-qr').removeAttribute('src');
+  $('pix-codigo').value = '';
+  $('carrinho-conteudo').hidden = false;
+  $('carrinho').setAttribute('aria-labelledby', 'carrinho-titulo');
+}
+
+$('categoria').innerHTML = '<option value="">Todas</option>';
 $('categorias').addEventListener('click', evento => {
   const botao = evento.target.closest('[data-categoria]');
   if (!botao) return;
+  if (botao.dataset.categoria === $('categoria').value) {
+    limparFiltros(botao);
+    return;
+  }
+  clearTimeout(esperaBusca);
   $('categoria').value = botao.dataset.categoria;
   montarCatalogo();
-  location.hash = 'catalogo';
+  rolarPara('catalogo');
+});
+$('limpar-filtro').addEventListener('click', () => {
+  limparFiltros($('categorias').querySelector('[aria-pressed="true"]') || $('categorias'));
 });
 $('busca-form').addEventListener('submit', evento => {
   evento.preventDefault();
-  location.hash = 'catalogo';
+  clearTimeout(esperaBusca);
+  rolarPara('catalogo');
 });
-$('busca').addEventListener('input', montarCatalogo);
-$('categoria').addEventListener('change', montarCatalogo);
+$('busca').addEventListener('input', () => {
+  clearTimeout(esperaBusca);
+  montarCatalogo();
+  if (normalizar($('busca').value)) esperaBusca = setTimeout(() => rolarPara('catalogo'), 400);
+});
+$('categoria').addEventListener('change', () => {
+  clearTimeout(esperaBusca);
+  montarCatalogo();
+  rolarPara($('categoria').value || normalizar($('busca').value) ? 'catalogo' : 'categorias');
+});
 $('ordem').addEventListener('change', montarCatalogo);
 document.querySelector('main').addEventListener('click', evento => {
   const botao = evento.target.closest('[data-produto]');
@@ -276,12 +388,30 @@ $('cupom').addEventListener('keydown', evento => {
   }
 });
 $('nome').addEventListener('input', () => $('nome').setCustomValidity(''));
+$('retirada').addEventListener('change', () => atualizarPagamento());
+$('pagamento').addEventListener('change', () => atualizarPagamento());
 $('pedido').addEventListener('submit', finalizar);
+$('pix-copiar').addEventListener('click', copiarPix);
+$('pix-enviar').addEventListener('click', () => {
+  if (pedidoPix) enviarPedido(pedidoPix.dados, pedidoPix.mensagem);
+});
+$('pix-voltar').addEventListener('click', () => {
+  voltarAoCarrinho();
+  $('finalizar').focus();
+});
+$('carrinho').addEventListener('close', voltarAoCarrinho);
 montarCarrinho();
 iniciarEstatisticas();
 
 carregarCatalogo().then(dados => {
   produtos = dados;
+  const disponiveis = new Set(produtos.map(produto => produto.categoria));
+  const nomes = [...categorias.filter(categoria => disponiveis.has(categoria)),
+    ...Array.from(disponiveis).filter(categoria => !categorias.includes(categoria))];
+  const opcoes = nomes.map(escapar);
+  $('categorias').innerHTML = opcoes.map(nome =>
+    `<button type="button" data-categoria="${nome}" aria-controls="produtos" aria-pressed="false">${nome}</button>`).join('');
+  $('categoria').insertAdjacentHTML('beforeend', opcoes.map(nome => `<option>${nome}</option>`).join(''));
   produtos.forEach(produto => ids.set(produto.id, produto));
   restaurarCarrinho();
   $('cupom').value = cupom;

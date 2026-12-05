@@ -6,6 +6,10 @@
   EMAIL: '',
   ENDERECO: '[ENDEREÇO]',
   DOCUMENTO: '[CPF/CNPJ]',
+  // Chave pública de recebimento Pix. Deixe vazia para ocultar a opção.
+  PIX_CHAVE: '',
+  PIX_NOME: '',
+  PIX_CIDADE: '',
   // Cada valor é um percentual. Use {} para desativar cupons.
   CUPONS: { BEMVINDA10: 10 },
   PRODUTOS_CSV_URL: '',

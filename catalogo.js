@@ -1,4 +1,4 @@
-﻿const categorias = ['Shampoo', 'Condicionador', 'Máscara', 'Finalizador', 'Óleo', 'Perfume capilar', 'Kits'];
+﻿const categorias = ['Shampoo', 'Condicionador', 'Máscara', 'Tratamento', 'Finalizador', 'Óleo', 'Perfume capilar', 'Kits'];
 const normalizar = valor => String(valor ?? '').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const moeda = centavos => (centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const escapar = valor => String(valor ?? '').replace(/[&<>"']/g, caractere => ({
@@ -70,10 +70,12 @@ async function carregarCatalogo() {
   if (!resposta.ok) throw new Error('Catálogo indisponível.');
   const dados = remoto ? lerCSV(await resposta.text()) : await resposta.json();
   const ids = new Set();
+  const nomesCategorias = new Map(categorias.map(nome => [normalizar(nome), nome]));
   return dados.map(linha => {
     const id = String(linha.id ?? '').trim();
     const nome = String(linha.nome ?? '').trim();
-    const categoria = categorias.find(item => normalizar(item) === normalizar(linha.categoria));
+    const chaveCategoria = normalizar(linha.categoria);
+    const categoria = nomesCategorias.get(chaveCategoria) ?? String(linha.categoria ?? '').trim();
     const preco = centavos(linha.preco);
     const estoque = Number(linha.estoque);
     if (!id || !nome || !categoria || !Number.isSafeInteger(preco) || preco <= 0 ||
@@ -81,6 +83,7 @@ async function carregarCatalogo() {
       throw new Error('Revise os dados da linha de ' + (nome || id || 'produto sem nome') + '.');
     }
     ids.add(id);
+    nomesCategorias.set(chaveCategoria, categoria);
     return { ...linha, id, nome, categoria, preco, estoque, precoAntigo: centavos(linha.preco_antigo),
       destaque: normalizar(linha.destaque) === 'sim' };
   });
