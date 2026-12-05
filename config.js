@@ -1,15 +1,15 @@
 ﻿const CONFIG = {
   // Número comercial em formato internacional, só dígitos.
-  WHATSAPP: '5500000000000',
+  WHATSAPP: '5527999470153',
   INSTAGRAM: '',
   RESPONSAVEL: '',
   EMAIL: '',
   ENDERECO: '[ENDEREÇO]',
   DOCUMENTO: '[CPF/CNPJ]',
   // Chave pública de recebimento Pix. Deixe vazia para ocultar a opção.
-  PIX_CHAVE: '',
-  PIX_NOME: '',
-  PIX_CIDADE: '',
+  PIX_CHAVE: 'dbb181e0-5915-41bf-a8ef-0a2632b0673a',
+  PIX_NOME: 'PAULA LUCCHI',
+  PIX_CIDADE: 'COLATINA',
   // Cada valor é um percentual. Use {} para desativar cupons.
   CUPONS: { BEMVINDA10: 10 },
   PRODUTOS_CSV_URL: '',
