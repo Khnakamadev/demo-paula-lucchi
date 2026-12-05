@@ -57,7 +57,7 @@
   },
   {
     "id": "dark-oleo-95ml",
-    "nome": "Óleo Dark Oil 95 ml",
+    "nome": "Óleo Dark Oil 100 ml",
     "marca": "Sebastian Professional",
     "categoria": "Óleo",
     "preco": 210.0,
@@ -505,7 +505,7 @@
   },
   {
     "id": "penetraitt-cond-250ml",
-    "nome": "Condicionador Penetraitt 250 ml",
+    "nome": "Condicionador Penetraitt 280 ml",
     "marca": "Sebastian Professional",
     "categoria": "Condicionador",
     "preco": 139.9,
@@ -701,7 +701,7 @@
   },
   {
     "id": "metal-detox-mascara",
-    "nome": "Máscara Metal Detox",
+    "nome": "Máscara Metal Detox 250 ml",
     "marca": "L’Oréal Professionnel",
     "categoria": "Máscara",
     "preco": 265.0,
@@ -715,7 +715,7 @@
   },
   {
     "id": "metal-detox-shampoo",
-    "nome": "Shampoo Metal Detox",
+    "nome": "Shampoo Metal Detox 300 ml",
     "marca": "L’Oréal Professionnel",
     "categoria": "Shampoo",
     "preco": 195.0,
