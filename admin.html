@@ -1,0 +1,34 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Painel da administradora | Paula Lucchi</title>
+<link rel="icon" href="data:,">
+<script src="tema.js"></script>
+<link rel="stylesheet" href="estilo.css">
+<script defer src="config.js"></script>
+<script defer src="catalogo.js"></script>
+<script defer src="admin.js"></script>
+</head>
+<body>
+<main class="container bloco texto">
+<a href="index.html">← Voltar à loja</a>
+<h1>Painel da administradora</h1>
+<p>Entre com a conta Google autorizada para editar o catálogo e ver os pedidos.<br>O GoatCounter usa a conta criada para as estatísticas.</p>
+<nav class="painel-links" aria-label="Ferramentas da loja">
+<span data-painel="ADMIN_PLANILHA_PRODUTOS_URL">Editar produtos</span>
+<span data-painel="ADMIN_PLANILHA_PEDIDOS_URL">Ver pedidos / histórico de vendas</span>
+<span data-painel="ADMIN_ESTATISTICAS_URL">Ver visitas e o que os clientes fazem</span>
+</nav>
+<h2>Catálogo atual</h2>
+<p id="previsao" role="status">Carregando catálogo…</p>
+<dl class="metricas" id="metricas" hidden>
+<div><dt>Total de produtos</dt><dd id="total-produtos"></dd></div>
+<div><dt>Esgotados</dt><dd id="total-esgotados"></dd></div>
+<div><dt>Destaques</dt><dd id="total-destaques"></dd></div>
+</dl>
+</main>
+</body>
+</html>

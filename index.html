@@ -1,0 +1,103 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Shampoos, máscaras, finalizadores e kits para cuidar do cabelo em casa.">
+  <title>Paula Lucchi | Cuidado capilar</title>
+  <link rel="icon" href="data:,">
+  <script src="tema.js"></script>
+  <link rel="stylesheet" href="estilo.css">
+  <script defer src="config.js"></script>
+  <script defer src="catalogo.js"></script>
+  <script defer src="loja.js"></script>
+</head>
+<body>
+<a class="skip" href="#catalogo">Ir ao catálogo</a>
+<header class="topo">
+  <div class="container barra">
+    <a class="marca" href="index.html">Paula Lucchi</a>
+    <form role="search" id="busca-form">
+      <label class="sr" for="busca">Buscar produtos</label>
+      <input id="busca" type="search" placeholder="Buscar produtos…" aria-controls="produtos">
+    </form>
+    <button class="sacola" id="abrir-carrinho" type="button">Carrinho <span id="contador">0</span></button>
+  </div>
+</header>
+<main>
+  <section class="container hero">
+    <picture class="hero-foto">
+      <source media="(max-width: 649px)" srcset="capa/capa-celular.jpg" width="960" height="1200">
+      <img src="capa/capa.jpg" width="1664" height="936" alt="" fetchpriority="high">
+    </picture>
+    <div class="hero-texto">
+      <p class="rotulo">O salão, em casa</p>
+      <h1>Seu cabelo,<br>seu ritual.</h1>
+      <p>Cuidado de salão para o seu cabelo, todos os dias.</p>
+      <a class="botao" href="#catalogo">Explorar produtos <span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+
+  <nav class="container categorias" id="categorias" aria-label="Categorias"></nav>
+
+  <section class="container bloco" aria-labelledby="destaques-titulo">
+    <div class="cabecalho"><h2 id="destaques-titulo">Destaques</h2><a href="#catalogo">Ver catálogo ↗</a></div>
+    <div class="grade" id="destaques"></div>
+  </section>
+  <section class="container bloco" id="catalogo" aria-labelledby="catalogo-titulo">
+    <div class="cabecalho filtros">
+      <h2 id="catalogo-titulo">Todos os produtos</h2>
+      <label>Categoria <select id="categoria"></select></label>
+      <label>Ordenar <select id="ordem"><option value="">Padrão</option><option value="asc">Menor preço</option><option value="desc">Maior preço</option></select></label>
+    </div>
+    <p class="muted" id="resultado" role="status">Carregando produtos…</p>
+    <div class="grade" id="produtos"></div>
+  </section>
+
+  <section class="sobre" id="sobre">
+    <div class="container">
+      <h2>Do salão para sua casa</h2>
+      <p>A Paula Lucchi nasceu no salão e agora também está online. Aqui você encontra produtos para lavar, tratar e finalizar o cabelo em casa.</p>
+      <a data-whatsapp class="botao" hidden>Peça ajuda pelo WhatsApp</a>
+    </div>
+  </section>
+  <section class="container bloco" aria-labelledby="depoimentos">
+    <h2 id="depoimentos">Depoimentos <small>Exemplos ilustrativos</small></h2>
+    <div class="depoimentos">
+      <blockquote>“Encontrei um jeito simples de encaixar a hidratação na minha rotina.”</blockquote>
+      <blockquote>“Gostei de poder separar os produtos e combinar a retirada pelo WhatsApp.”</blockquote>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="container rodape">
+    <div><a class="marca" href="index.html">Paula Lucchi</a><p data-info="RESPONSAVEL" hidden></p><p data-info="ENDERECO"></p><p data-info="DOCUMENTO"></p></div>
+    <div><a data-whatsapp hidden>WhatsApp</a><p data-whatsapp-pendente>WhatsApp [a configurar]</p><a data-instagram hidden>Instagram</a><p data-instagram-pendente>Instagram [a configurar]</p><a data-email hidden>E-mail</a></div>
+    <nav aria-label="Políticas da loja"><a href="privacidade.html">Privacidade</a><a href="termos.html">Termos de uso</a><a href="trocas.html">Trocas e devoluções</a></nav>
+  </div>
+</footer>
+<dialog id="produto-dialog" class="modal" aria-labelledby="produto-titulo">
+  <form method="dialog" class="fechar"><button aria-label="Fechar detalhes">×</button></form>
+  <div id="produto-detalhes"></div>
+</dialog>
+<dialog id="carrinho" class="gaveta" aria-labelledby="carrinho-titulo">
+  <form method="dialog" class="fechar"><button aria-label="Fechar carrinho">×</button></form>
+  <h2 id="carrinho-titulo">Seu carrinho</h2>
+  <p id="carrinho-aviso" role="status"></p>
+  <div id="itens"></div>
+  <form id="pedido">
+    <div class="totais"><div><span>Subtotal</span><strong id="subtotal"></strong></div><div id="linha-desconto" hidden><span>Desconto</span><strong id="desconto"></strong></div><div><span>Total dos produtos</span><strong id="total"></strong></div></div>
+    <label for="cupom">Cupom</label>
+    <div class="cupom"><input id="cupom" maxlength="40"><button id="aplicar-cupom" type="button">Aplicar</button></div>
+    <p id="cupom-aviso" role="status"></p>
+    <label>Como receber <select id="retirada"><option>Retirar no salão</option><option>Combinar entrega</option></select></label>
+    <label>Forma de pagamento <select id="pagamento"><option>Pix</option><option>Cartão</option><option>Combinar</option></select></label>
+    <label>Seu nome <input id="nome" maxlength="100" autocomplete="name" required></label>
+    <label>Observação (opcional) <textarea id="observacao" maxlength="300" rows="2"></textarea></label>
+    <p class="muted">A loja confirma estoque, pagamento e eventual frete pelo WhatsApp. Consulte a <a href="privacidade.html">política de privacidade</a>.</p>
+    <button class="botao" id="finalizar">Finalizar pelo WhatsApp</button>
+  </form>
+</dialog>
+<div class="sr" id="aviso" role="status"></div>
+</body>
+</html>
