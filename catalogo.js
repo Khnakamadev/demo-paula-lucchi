@@ -66,7 +66,7 @@ async function carregarCatalogo() {
   const remoto = CONFIG.PRODUTOS_CSV_URL.trim();
   const origem = remoto ? urlWeb(remoto) : 'produtos.json';
   if (!origem) throw new Error('Endereço do catálogo inválido.');
-  const resposta = await fetch(origem + (origem.indexOf('?') < 0 ? '?v=202612052023' : '&v=202612052023'), { cache: 'no-cache' });
+  const resposta = await fetch(origem + (origem.indexOf('?') < 0 ? '?v=202612052048' : '&v=202612052048'), { cache: 'no-cache' });
   if (!resposta.ok) throw new Error('Catálogo indisponível.');
   const dados = remoto ? lerCSV(await resposta.text()) : await resposta.json();
   const ids = new Set();
