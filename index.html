@@ -6,13 +6,13 @@
   <meta name="description" content="Shampoos, máscaras, finalizadores e kits para cuidar do cabelo em casa.">
   <title>Paula Lucchi | Cuidado capilar</title>
   <link rel="icon" href="data:,">
-  <script src="tema.js?v=202612051945"></script>
-  <link rel="stylesheet" href="estilo.css?v=202612051945">
-  <script defer src="config.js?v=202612051945"></script>
-  <script defer src="catalogo.js?v=202612051945"></script>
-  <script defer src="qrcode.js?v=202612051945"></script>
-  <script defer src="pix.js?v=202612051945"></script>
-  <script defer src="loja.js?v=202612051945"></script>
+  <script src="tema.js?v=202612052001"></script>
+  <link rel="stylesheet" href="estilo.css?v=202612052001">
+  <script defer src="config.js?v=202612052001"></script>
+  <script defer src="catalogo.js?v=202612052001"></script>
+  <script defer src="qrcode.js?v=202612052001"></script>
+  <script defer src="pix.js?v=202612052001"></script>
+  <script defer src="loja.js?v=202612052001"></script>
 </head>
 <body>
 <a class="skip" href="#catalogo">Ir ao catálogo</a>
@@ -83,11 +83,13 @@
 </footer>
 <dialog id="produto-dialog" class="modal" aria-labelledby="produto-titulo">
   <form method="dialog" class="fechar"><button aria-label="Fechar detalhes">×</button></form>
-  <div id="produto-detalhes"></div>
+  <div id="produto-detalhes" class="dialog-corpo"></div>
 </dialog>
 <dialog id="carrinho" class="gaveta" aria-labelledby="carrinho-titulo">
   <form method="dialog" class="fechar"><button aria-label="Fechar carrinho">×</button></form>
+  <div class="dialog-corpo">
   <div id="carrinho-conteudo">
+  <div id="carrinho-rolagem">
   <h2 id="carrinho-titulo">Seu carrinho</h2>
   <p id="carrinho-aviso" role="status"></p>
   <div id="itens"></div>
@@ -99,32 +101,44 @@
     <label>Como receber <select id="retirada"><option>Retirar no salão</option><option>Combinar entrega</option></select></label>
     <label>Forma de pagamento <select id="pagamento">
       <option value="Cartão de crédito">Cartão de crédito (enviamos o link de pagamento pelo WhatsApp)</option>
-      <option value="Pix" id="opcao-pix" hidden disabled>Pix (QR Code aqui no site)</option>
+      <option value="Pix" id="opcao-pix" hidden disabled>Pix pelo site</option>
       <option value="Pagar na retirada" id="opcao-retirada">Pagar na retirada</option>
     </select></label>
     <label>Seu nome <input id="nome" maxlength="100" autocomplete="name" required></label>
     <label>Observação (opcional) <textarea id="observacao" maxlength="300" rows="2"></textarea></label>
     <p class="muted"><span id="pagamento-aviso">A loja confirma estoque, pagamento e eventual frete pelo WhatsApp.</span> Consulte a <a href="privacidade.html">política de privacidade</a>.</p>
-    <button class="botao" id="finalizar">Finalizar pelo WhatsApp</button>
   </form>
+  </div>
+  <div class="carrinho-rodape" id="carrinho-rodape" hidden>
+    <button class="botao" id="finalizar" type="submit" form="pedido">Finalizar pelo WhatsApp</button>
+  </div>
   </div>
   <section id="pix-pagamento" hidden>
     <h2 id="pix-titulo" tabindex="-1">Pague com Pix</h2>
     <div class="pix-dados">
       <p>Total a pagar <strong id="pix-total"></strong></p>
-      <p>Escaneie o QR Code no app do seu banco ou copie o código Pix.</p>
-      <img id="pix-qr" alt="QR Code para pagar via Pix">
-      <button id="pix-copiar" type="button">Copiar código Pix (copia e cola)</button>
+      <button class="botao" id="pix-copiar" type="button">Copiar código Pix</button>
+      <p id="pix-copia-aviso" role="status"></p>
       <div id="pix-copia-manual" class="pix-copia-manual" hidden>
         <label for="pix-codigo">Código Pix</label>
         <textarea id="pix-codigo" readonly rows="3" spellcheck="false"></textarea>
       </div>
-      <p id="pix-aviso" role="status"></p>
+      <ol class="pix-passos">
+        <li>Toque em copiar.</li>
+        <li>Abra o app do seu banco › Pix › Copia e cola.</li>
+        <li>Volte aqui e envie o comprovante.</li>
+      </ol>
+      <details class="pix-qr" id="pix-qr-detalhes">
+        <summary>Mostrar QR Code (para pagar com outro celular)</summary>
+        <img id="pix-qr" alt="QR Code para pagar via Pix">
+      </details>
     </div>
     <p class="muted">A loja confirma o pedido quando recebe e confere o comprovante.</p>
     <button class="botao" id="pix-enviar" type="button">Já paguei — enviar comprovante pelo WhatsApp</button>
+    <p id="pix-aviso" role="status"></p>
     <button class="pix-voltar" id="pix-voltar" type="button">Voltar ao carrinho</button>
   </section>
+  </div>
 </dialog>
 <div class="sr" id="aviso" role="status"></div>
 </body>

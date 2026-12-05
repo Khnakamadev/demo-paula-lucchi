@@ -7,6 +7,7 @@ let enviando = false;
 let pedidoPix = null;
 let esperaBusca;
 const chavePix = CONFIG.PIX_CHAVE.trim();
+const telaPixMovel = matchMedia('(max-width: 768px), (any-pointer: coarse)');
 const ids = new Map();
 const eventos = [];
 
@@ -50,6 +51,7 @@ function cartao(produto) {
   const selo = !produto.estoque ? 'Esgotado' : produto.destaque ? 'Destaque' : '';
   return `<article class="card"><button type="button" data-produto="${escapar(produto.id)}">
     ${imagem(produto)}${selo ? `<span class="selo">${selo}</span>` : ''}
+    ${produto.marca ? `<span class="produto-marca">${escapar(produto.marca)}</span>` : ''}
     <span class="produto-nome">${escapar(produto.nome)}</span>${precoProduto(produto)}</button></article>`;
 }
 
@@ -59,7 +61,7 @@ function montarCatalogo() {
   const filtrando = Boolean(categoria || busca);
   const ordem = $('ordem').value;
   const visiveis = produtos.filter(produto => (!categoria || categoria === produto.categoria) &&
-    normalizar([produto.nome, produto.categoria, produto.descricao].join(' ')).includes(busca));
+    normalizar([produto.nomeCompleto, produto.categoria, produto.descricao].join(' ')).includes(busca));
   if (ordem) visiveis.sort((a, b) => ordem === 'asc' ? a.preco - b.preco : b.preco - a.preco);
   $('secao-destaques').hidden = filtrando;
   $('limpar-filtro').hidden = !filtrando;
@@ -87,7 +89,7 @@ function limparFiltros(foco) {
 
 function abrirProduto(produto) {
   const saldo = produto.estoque - (carrinho.get(produto.id) || 0);
-  const aviso = whatsapp('Olá, Paula! Pode me avisar quando ' + produto.nome + ' voltar ao estoque?');
+  const aviso = whatsapp('Olá, Paula! Pode me avisar quando ' + produto.nomeCompleto + ' voltar ao estoque?');
   let acao;
   if (!produto.estoque) {
     acao = '<p><strong>Esgotado</strong></p>' + (aviso ?
@@ -100,7 +102,7 @@ function abrirProduto(produto) {
       <button class="botao">Adicionar ao carrinho</button></form>`;
   }
   $('produto-detalhes').innerHTML = `<div class="detalhe">${imagem(produto)}<div>
-    <p class="rotulo">${produto.categoria}</p><h2 id="produto-titulo">${escapar(produto.nome)}</h2>
+    <p class="rotulo">${produto.categoria}</p><h2 id="produto-titulo">${escapar(produto.nomeCompleto)}</h2>
     <p>${escapar(produto.descricao)}</p><p><strong>Modo de uso</strong><br>${escapar(produto.modo_de_uso)}</p>
     <p>${precoProduto(produto)}</p>${acao}</div></div>`;
   $('adicionar')?.addEventListener('submit', evento => {
@@ -111,7 +113,7 @@ function abrirProduto(produto) {
     montarCarrinho();
     contar('adicionar-ao-carrinho');
     $('produto-dialog').close();
-    $('aviso').textContent = quantidade + ' × ' + produto.nome + ' no carrinho.';
+    $('aviso').textContent = quantidade + ' × ' + produto.nomeCompleto + ' no carrinho.';
   });
   $('produto-dialog').showModal();
   contar('ver-produto');
@@ -173,12 +175,12 @@ function atualizarPagamento(total = resumo().total) {
   const pagamento = $('pagamento');
   if (pagamento.selectedOptions[0]?.disabled) pagamento.selectedIndex = 0;
   const pix = pagamento.value === 'Pix';
-  $('finalizar').textContent = pix ? 'Gerar QR Code Pix' : 'Finalizar pelo WhatsApp';
+  $('finalizar').textContent = pix ? 'Finalizar com Pix' : 'Finalizar pelo WhatsApp';
   $('pagamento-aviso').textContent = pix
     ? 'A loja confirma o pedido quando recebe e confere o comprovante.'
     : entrega
       ? 'A loja confirma estoque e frete pelo WhatsApp antes do pagamento.' +
-        (possuiPix ? ' O QR Code do site está disponível para retirada no salão.' : '')
+        (possuiPix ? ' O Pix pelo site está disponível para retirada no salão.' : '')
       : 'A loja confirma o estoque e o pagamento pelo WhatsApp.';
 }
 
@@ -186,12 +188,13 @@ function montarCarrinho() {
   const { linhas } = resumo();
   $('itens').innerHTML = linhas.length ? linhas.map(({ produto, quantidade }) => {
     const id = escapar(produto.id);
-    const nome = escapar(produto.nome);
+    const nome = escapar(produto.nomeCompleto);
     return `<div class="item"><strong>${nome}</strong><div>${moeda(produto.preco)} por unidade</div>
       <div class="item-acoes"><input type="number" min="1" max="${produto.estoque}" value="${quantidade}" data-quantidade="${id}" aria-label="Quantidade de ${nome}">
       <button type="button" data-remover="${id}" aria-label="Remover ${nome}">Remover</button></div></div>`;
   }).join('') : '<p>Seu carrinho está vazio.</p>';
   $('pedido').hidden = !linhas.length;
+  $('carrinho-rodape').hidden = !linhas.length;
   atualizarTotais();
 }
 
@@ -240,7 +243,7 @@ function finalizar(evento) {
   }
   const { linhas, subtotal, desconto, total } = resumo();
   const itens = linhas.map(({ produto, quantidade }) =>
-    quantidade + ' × ' + produto.nome + ' — ' + moeda(produto.preco * quantidade)).join('\n');
+    quantidade + ' × ' + produto.nomeCompleto + ' — ' + moeda(produto.preco * quantidade)).join('\n');
   const retirada = $('retirada').value;
   const pagamento = $('pagamento').value;
   const observacao = $('observacao').value.trim();
@@ -259,12 +262,15 @@ function finalizar(evento) {
       $('pix-total').textContent = dados.total;
       $('pix-codigo').value = codigo;
       $('pix-copia-manual').hidden = true;
+      $('pix-copia-aviso').textContent = '';
       $('pix-aviso').textContent = '';
+      ajustarQrPix();
       pedidoPix = { dados, mensagem: mensagem + '\nIdentificador Pix: ' + txid + '\nVou anexar o comprovante aqui.' };
       $('carrinho-conteudo').hidden = true;
       $('pix-pagamento').hidden = false;
       $('carrinho').setAttribute('aria-labelledby', 'pix-titulo');
       $('carrinho').scrollTop = 0;
+      $('pix-pagamento').scrollTop = 0;
       $('pix-titulo').focus();
     } catch {
       $('carrinho-aviso').textContent = 'O Pix está indisponível. Escolha outra forma de pagamento.';
@@ -297,17 +303,37 @@ async function enviarPedido(dados, mensagem) {
   }
 }
 
+function ajustarQrPix() {
+  $('pix-qr-detalhes').open = !telaPixMovel.matches;
+}
+
 async function copiarPix() {
+  const pedido = pedidoPix;
   const campo = $('pix-codigo');
+  const manual = $('pix-copia-manual');
+  const aviso = $('pix-copia-aviso');
   try {
     await navigator.clipboard.writeText(campo.value);
-    $('pix-aviso').textContent = 'Código Pix copiado.';
   } catch {
-    $('pix-copia-manual').hidden = false;
+    if (pedido !== pedidoPix) return;
+    manual.hidden = false;
     campo.focus();
     campo.select();
-    $('pix-aviso').textContent = 'Código selecionado. Use a opção Copiar do seu dispositivo.';
+    let copiado = false;
+    try {
+      copiado = document.execCommand('copy');
+    } catch {
+      // A seleção permanece disponível para copiar manualmente.
+    }
+    if (!copiado) {
+      aviso.textContent = 'Código selecionado. Use a opção Copiar do seu dispositivo.';
+      return;
+    }
+    $('pix-copiar').focus();
   }
+  if (pedido !== pedidoPix) return;
+  manual.hidden = true;
+  aviso.textContent = 'Código copiado!';
 }
 
 function voltarAoCarrinho() {
@@ -373,7 +399,7 @@ $('itens').addEventListener('change', evento => {
 $('itens').addEventListener('click', evento => {
   const botao = evento.target.closest('[data-remover]');
   if (!botao) return;
-  const nome = ids.get(botao.dataset.remover).nome;
+  const nome = ids.get(botao.dataset.remover).nomeCompleto;
   carrinho.delete(botao.dataset.remover);
   salvarCarrinho();
   montarCarrinho();
@@ -391,6 +417,7 @@ $('nome').addEventListener('input', () => $('nome').setCustomValidity(''));
 $('retirada').addEventListener('change', () => atualizarPagamento());
 $('pagamento').addEventListener('change', () => atualizarPagamento());
 $('pedido').addEventListener('submit', finalizar);
+telaPixMovel.addEventListener('change', ajustarQrPix);
 $('pix-copiar').addEventListener('click', copiarPix);
 $('pix-enviar').addEventListener('click', () => {
   if (pedidoPix) enviarPedido(pedidoPix.dados, pedidoPix.mensagem);
@@ -416,7 +443,8 @@ carregarCatalogo().then(dados => {
   restaurarCarrinho();
   $('cupom').value = cupom;
   montarCarrinho();
-  $('destaques').innerHTML = produtos.filter(produto => produto.destaque).map(cartao).join('') || '<p>Nenhum destaque no momento.</p>';
+  const destaques = produtos.filter(produto => produto.destaque).sort((a, b) => a.ordem_destaque - b.ordem_destaque);
+  $('destaques').innerHTML = destaques.map(cartao).join('') || '<p>Nenhum destaque no momento.</p>';
   montarCatalogo();
 }).catch(() => {
   $('resultado').textContent = 'O catálogo está indisponível no momento.';

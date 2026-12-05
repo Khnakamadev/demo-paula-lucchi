@@ -66,14 +66,19 @@ async function carregarCatalogo() {
   const remoto = CONFIG.PRODUTOS_CSV_URL.trim();
   const origem = remoto ? urlWeb(remoto) : 'produtos.json';
   if (!origem) throw new Error('Endereço do catálogo inválido.');
-  const resposta = await fetch(origem + (origem.indexOf('?') < 0 ? '?v=202612051945' : '&v=202612051945'), { cache: 'no-cache' });
+  const resposta = await fetch(origem + (origem.indexOf('?') < 0 ? '?v=202612052001' : '&v=202612052001'), { cache: 'no-cache' });
   if (!resposta.ok) throw new Error('Catálogo indisponível.');
   const dados = remoto ? lerCSV(await resposta.text()) : await resposta.json();
   const ids = new Set();
   const nomesCategorias = new Map(categorias.map(nome => [normalizar(nome), nome]));
   return dados.map(linha => {
     const id = String(linha.id ?? '').trim();
-    const nome = String(linha.nome ?? '').trim();
+    const nomeOriginal = String(linha.nome ?? '').trim();
+    const sufixoMarca = /\s+—\s+(L[’']Oréal Professionnel|Sebastian Professional|Wella Professionals)$/i;
+    const marca = String(linha.marca ?? '').trim() || nomeOriginal.match(sufixoMarca)?.[1] || '';
+    const nome = nomeOriginal.replace(sufixoMarca, '');
+    const nomeCompleto = marca ? `${nome} — ${marca}` : nome;
+    const ordem = Number(linha.ordem_destaque);
     const chaveCategoria = normalizar(linha.categoria);
     const categoria = nomesCategorias.get(chaveCategoria) ?? String(linha.categoria ?? '').trim();
     const preco = centavos(linha.preco);
@@ -84,8 +89,9 @@ async function carregarCatalogo() {
     }
     ids.add(id);
     nomesCategorias.set(chaveCategoria, categoria);
-    return { ...linha, id, nome, categoria, preco, estoque, precoAntigo: centavos(linha.preco_antigo),
-      destaque: normalizar(linha.destaque) === 'sim' };
+    return { ...linha, id, nome, nomeCompleto, marca, categoria, preco, estoque, precoAntigo: centavos(linha.preco_antigo),
+      destaque: normalizar(linha.destaque) === 'sim',
+      ordem_destaque: Number.isSafeInteger(ordem) && ordem > 0 ? ordem : Infinity };
   });
 }
 
