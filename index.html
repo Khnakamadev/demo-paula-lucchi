@@ -2,28 +2,28 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="Shampoos, máscaras, finalizadores e kits para cuidar do cabelo em casa.">
   <title>Paula Lucchi | Cuidado capilar</title>
   <link rel="icon" href="data:,">
-  <script src="tema.js?v=202612052056"></script>
-  <link rel="stylesheet" href="estilo.css?v=202612052056">
-  <script defer src="config.js?v=202612052056"></script>
-  <script defer src="catalogo.js?v=202612052056"></script>
-  <script defer src="qrcode.js?v=202612052056"></script>
-  <script defer src="pix.js?v=202612052056"></script>
-  <script defer src="loja.js?v=202612052056"></script>
+  <script src="tema.js?v=202612052322"></script>
+  <link rel="stylesheet" href="estilo.css?v=202612052322">
+  <script defer src="config.js?v=202612052322"></script>
+  <script defer src="catalogo.js?v=202612052322"></script>
+  <script defer src="qrcode.js?v=202612052322"></script>
+  <script defer src="pix.js?v=202612052322"></script>
+  <script defer src="loja.js?v=202612052322"></script>
 </head>
 <body>
 <a class="skip" href="#catalogo">Ir ao catálogo</a>
-<header class="topo">
+<header class="topo topo-loja">
   <div class="container barra">
     <a class="marca" href="index.html">Paula Lucchi</a>
     <form role="search" id="busca-form">
       <label class="sr" for="busca">Buscar produtos</label>
       <input id="busca" type="search" placeholder="Buscar produtos…" aria-controls="produtos">
     </form>
-    <button class="sacola" id="abrir-carrinho" type="button">Carrinho <span id="contador">0</span></button>
+    <button class="sacola" id="abrir-carrinho" type="button"><svg class="icone-carrinho" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l3 13h11l3-9H6"/><circle cx="9" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg>Carrinho <span id="contador">0</span></button>
   </div>
 </header>
 <main>
@@ -81,63 +81,101 @@
     <nav aria-label="Políticas da loja"><a href="privacidade.html">Privacidade</a><a href="termos.html">Termos de uso</a><a href="trocas.html">Trocas e devoluções</a></nav>
   </div>
 </footer>
+<div class="acoes-flutuantes">
+  <aside class="aviso-adicao" id="aviso-adicao" aria-label="Produto adicionado ao carrinho" hidden>
+    <div class="aviso-produto">
+      <div id="aviso-foto"></div>
+      <div><strong><span aria-hidden="true">✓ </span>Adicionado ao carrinho</strong><p id="aviso-nome"></p></div>
+    </div>
+    <div class="aviso-acoes">
+      <button id="aviso-continuar" type="button">Continuar comprando</button>
+      <button class="botao" id="aviso-ver" type="button">Ver carrinho e finalizar</button>
+    </div>
+  </aside>
+  <aside class="barra-carrinho" id="barra-carrinho" aria-label="Resumo do carrinho" hidden>
+    <div class="container barra-carrinho-conteudo">
+      <p><span aria-hidden="true">🛒 </span><span id="barra-itens"></span><span aria-hidden="true"> · </span><strong id="barra-total"></strong></p>
+      <button class="botao" id="barra-finalizar" type="button">Finalizar compra</button>
+    </div>
+  </aside>
+</div>
 <dialog id="produto-dialog" class="modal" aria-labelledby="produto-titulo">
   <form method="dialog" class="fechar"><button aria-label="Fechar detalhes">×</button></form>
   <div id="produto-detalhes" class="dialog-corpo"></div>
 </dialog>
 <dialog id="carrinho" class="gaveta" aria-labelledby="carrinho-titulo">
-  <form method="dialog" class="fechar"><button aria-label="Fechar carrinho">×</button></form>
+  <div class="gaveta-topo">
+    <h2 id="carrinho-titulo" tabindex="-1">Seu carrinho</h2>
+    <h2 id="pix-titulo" tabindex="-1" hidden>Pague com Pix</h2>
+    <form method="dialog" class="fechar"><button aria-label="Fechar carrinho">×</button></form>
+  </div>
   <div class="dialog-corpo">
-  <div id="carrinho-conteudo">
-  <div id="carrinho-rolagem">
-  <h2 id="carrinho-titulo">Seu carrinho</h2>
-  <p id="carrinho-aviso" role="status"></p>
-  <div id="itens"></div>
-  <form id="pedido">
-    <div class="totais"><div><span>Subtotal</span><strong id="subtotal"></strong></div><div id="linha-desconto" hidden><span>Desconto</span><strong id="desconto"></strong></div><div><span>Total dos produtos</span><strong id="total"></strong></div></div>
-    <label for="cupom">Cupom</label>
-    <div class="cupom"><input id="cupom" maxlength="40"><button id="aplicar-cupom" type="button">Aplicar</button></div>
-    <p id="cupom-aviso" role="status"></p>
-    <label>Como receber <select id="retirada"><option>Retirar no salão</option><option>Combinar entrega</option></select></label>
-    <label>Forma de pagamento <select id="pagamento">
-      <option value="Cartão de crédito">Cartão de crédito (enviamos o link de pagamento pelo WhatsApp)</option>
-      <option value="Pix" id="opcao-pix" hidden disabled>Pix pelo site</option>
-      <option value="Pagar na retirada" id="opcao-retirada">Pagar na retirada</option>
-    </select></label>
-    <label>Seu nome <input id="nome" maxlength="100" autocomplete="name" required></label>
-    <label>Observação (opcional) <textarea id="observacao" maxlength="300" rows="2"></textarea></label>
-    <p class="muted"><span id="pagamento-aviso">A loja confirma estoque, pagamento e eventual frete pelo WhatsApp.</span> Consulte a <a href="privacidade.html">política de privacidade</a>.</p>
-  </form>
-  </div>
-  <div class="carrinho-rodape" id="carrinho-rodape" hidden>
-    <button class="botao" id="finalizar" type="submit" form="pedido">Finalizar pelo WhatsApp</button>
-  </div>
-  </div>
-  <section id="pix-pagamento" hidden>
-    <h2 id="pix-titulo" tabindex="-1">Pague com Pix</h2>
-    <div class="pix-dados">
-      <p>Total a pagar <strong id="pix-total"></strong></p>
-      <button class="botao" id="pix-copiar" type="button">Copiar código Pix</button>
-      <p id="pix-copia-aviso" role="status"></p>
-      <div id="pix-copia-manual" class="pix-copia-manual" hidden>
-        <label for="pix-codigo">Código Pix</label>
-        <textarea id="pix-codigo" readonly rows="3" spellcheck="false"></textarea>
+    <div id="carrinho-conteudo">
+      <div id="carrinho-rolagem" class="gaveta-rolagem">
+        <h3 class="passo-carrinho" id="passo-produtos"><span>1</span> Seus produtos</h3>
+        <div id="itens"></div>
+        <form id="pedido">
+          <div class="totais">
+            <div><span>Subtotal</span><strong id="subtotal"></strong></div>
+            <div id="linha-desconto" hidden><span>Desconto</span><strong id="desconto"></strong></div>
+          </div>
+          <label for="cupom">Cupom</label>
+          <div class="cupom"><input id="cupom" maxlength="40"><button id="aplicar-cupom" type="button">Aplicar</button></div>
+          <p id="cupom-aviso" class="retorno-carrinho" role="status"></p>
+          <section class="secao-pedido" aria-labelledby="passo-recebimento">
+            <h3 class="passo-carrinho" id="passo-recebimento"><span>2</span> Retirada ou entrega</h3>
+            <label>Como receber <select id="retirada"><option>Retirar no salão</option><option>Combinar entrega</option></select></label>
+            <label>Seu nome <input id="nome" maxlength="100" autocomplete="name" required></label>
+            <label>Observação (opcional) <textarea id="observacao" maxlength="300" rows="2"></textarea></label>
+          </section>
+          <section class="secao-pedido" aria-labelledby="passo-pagamento">
+            <h3 class="passo-carrinho" id="passo-pagamento"><span>3</span> Pagamento</h3>
+            <label>Forma de pagamento <select id="pagamento" aria-describedby="pagamento-aviso">
+              <option value="Cartão de crédito">Cartão de crédito</option>
+              <option value="Pix" id="opcao-pix" hidden disabled>Pix pelo site</option>
+              <option value="Pagar na retirada" id="opcao-retirada">Pagar na retirada</option>
+            </select></label>
+            <p class="muted"><span id="pagamento-aviso"></span> Consulte a <a href="privacidade.html">política de privacidade</a>.</p>
+          </section>
+        </form>
       </div>
-      <ol class="pix-passos">
-        <li>Toque em copiar.</li>
-        <li>Abra o app do seu banco › Pix › Copia e cola.</li>
-        <li>Volte aqui e envie o comprovante.</li>
-      </ol>
-      <details class="pix-qr" id="pix-qr-detalhes">
-        <summary>Mostrar QR Code (para pagar com outro celular)</summary>
-        <img id="pix-qr" alt="QR Code para pagar via Pix">
-      </details>
+      <div class="carrinho-rodape">
+        <p id="carrinho-aviso" class="retorno-carrinho" role="status"></p>
+        <div class="resumo-carrinho" id="carrinho-resumo" hidden>
+          <p class="valor-carrinho"><span>Total dos produtos</span><strong id="total"></strong></p>
+          <button class="botao" id="finalizar" type="submit" form="pedido">Finalizar pelo WhatsApp</button>
+        </div>
+        <button id="carrinho-continuar" type="button">Continuar comprando</button>
+      </div>
     </div>
-    <p class="muted">A loja confirma o pedido quando recebe e confere o comprovante.</p>
-    <button class="botao" id="pix-enviar" type="button">Já paguei — enviar comprovante pelo WhatsApp</button>
-    <p id="pix-aviso" role="status"></p>
-    <button class="pix-voltar" id="pix-voltar" type="button">Voltar ao carrinho</button>
-  </section>
+    <section id="pix-pagamento" aria-labelledby="pix-titulo" hidden>
+      <div id="pix-rolagem" class="gaveta-rolagem">
+        <div class="pix-dados">
+          <button class="botao" id="pix-copiar" type="button">Copiar código Pix</button>
+          <p id="pix-copia-aviso" role="status"></p>
+          <div id="pix-copia-manual" class="pix-copia-manual" hidden>
+            <label for="pix-codigo">Código Pix</label>
+            <textarea id="pix-codigo" readonly rows="3" spellcheck="false"></textarea>
+          </div>
+          <ol class="pix-passos">
+            <li>Toque em copiar.</li>
+            <li>Abra o app do seu banco › Pix › Copia e cola.</li>
+            <li>Volte aqui e envie o comprovante.</li>
+          </ol>
+          <details class="pix-qr" id="pix-qr-detalhes">
+            <summary>Mostrar QR Code (para pagar com outro celular)</summary>
+            <img id="pix-qr" alt="QR Code para pagar via Pix">
+          </details>
+        </div>
+        <p class="muted">A loja confirma o pedido quando recebe e confere o comprovante.</p>
+        <button class="botao" id="pix-enviar" type="button">Já paguei e quero enviar o comprovante pelo WhatsApp</button>
+        <p id="pix-aviso" role="status"></p>
+        <button id="pix-voltar" type="button">Voltar ao carrinho</button>
+      </div>
+      <div class="carrinho-rodape">
+        <p class="valor-carrinho"><span>Total a pagar</span><strong id="pix-total"></strong></p>
+      </div>
+    </section>
   </div>
 </dialog>
 <div class="sr" id="aviso" role="status"></div>

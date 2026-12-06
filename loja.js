@@ -6,8 +6,11 @@ let ajustes = '';
 let enviando = false;
 let pedidoPix = null;
 let esperaBusca;
+let esperaAviso;
+let origemAviso;
 const chavePix = CONFIG.PIX_CHAVE.trim();
 const telaPixMovel = matchMedia('(max-width: 768px), (any-pointer: coarse)');
+const movimentoReduzido = matchMedia('(prefers-reduced-motion: reduce)');
 const ids = new Map();
 const eventos = [];
 
@@ -29,10 +32,12 @@ function contar(path) {
   else if (eventos.length < 30) eventos.push(path);
 }
 
-function imagem(produto) {
+function imagem(produto, miniatura = false) {
   const alternativa = ilustracao(produto.categoria);
   const foto = urlWeb(produto.foto_url, true) || alternativa;
-  return `<img class="produto-img" width="320" height="320" alt="${foto === alternativa ? '' : escapar(produto.nome)}" loading="lazy" decoding="async" src="${escapar(foto)}" data-alternativa="${escapar(alternativa)}">`;
+  const tamanho = miniatura ? 52 : 320;
+  const alt = miniatura || foto === alternativa ? '' : escapar(produto.nome);
+  return `<img class="produto-img" width="${tamanho}" height="${tamanho}" alt="${alt}" loading="${miniatura ? 'eager' : 'lazy'}" decoding="async" src="${escapar(foto)}" data-alternativa="${escapar(alternativa)}">`;
 }
 
 document.addEventListener('error', evento => {
@@ -49,10 +54,14 @@ function precoProduto(produto) {
 
 function cartao(produto) {
   const selo = !produto.estoque ? 'Esgotado' : produto.destaque ? 'Destaque' : '';
-  return `<article class="card"><button type="button" data-produto="${escapar(produto.id)}">
+  const id = escapar(produto.id);
+  const nome = escapar(produto.nome);
+  const acao = produto.estoque ? `<button class="adicionar-direto" type="button" data-adicionar="${id}"
+    aria-label="Adicionar ${nome}" aria-disabled="${saldoProduto(produto) <= 0}">+ Adicionar</button>` : '';
+  return `<article class="card"><button class="card-detalhes" type="button" data-produto="${id}">
     ${imagem(produto)}${selo ? `<span class="selo">${selo}</span>` : ''}
     ${produto.marca ? `<span class="produto-marca">${escapar(produto.marca)}</span>` : ''}
-    <span class="produto-nome">${escapar(produto.nome)}</span>${precoProduto(produto)}</button></article>`;
+    <span class="produto-nome">${nome}</span>${precoProduto(produto)}</button>${acao}</article>`;
 }
 
 function montarCatalogo() {
@@ -74,8 +83,7 @@ function montarCatalogo() {
 }
 
 function rolarPara(id) {
-  const movimentoReduzido = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  $(id).scrollIntoView({ behavior: movimentoReduzido ? 'auto' : 'smooth' });
+  $(id).scrollIntoView({ behavior: movimentoReduzido.matches ? 'auto' : 'smooth' });
 }
 
 function limparFiltros(foco) {
@@ -87,8 +95,8 @@ function limparFiltros(foco) {
   rolarPara('categorias');
 }
 
-function abrirProduto(produto) {
-  const saldo = produto.estoque - (carrinho.get(produto.id) || 0);
+function abrirProduto(produto, origem) {
+  const saldo = saldoProduto(produto);
   const aviso = whatsapp('Olá, Paula! Pode me avisar quando ' + produto.nomeCompleto + ' voltar ao estoque?');
   let acao;
   if (!produto.estoque) {
@@ -102,21 +110,55 @@ function abrirProduto(produto) {
       <button class="botao">Adicionar ao carrinho</button></form>`;
   }
   $('produto-detalhes').innerHTML = `<div class="detalhe">${imagem(produto)}<div>
-    <p class="rotulo">${produto.categoria}</p><h2 id="produto-titulo">${escapar(produto.nomeCompleto)}</h2>
+    <p class="rotulo">${escapar(produto.categoria)}</p><h2 id="produto-titulo">${escapar(produto.nomeCompleto)}</h2>
     <p>${escapar(produto.descricao)}</p><p><strong>Modo de uso</strong><br>${escapar(produto.modo_de_uso)}</p>
     <p>${precoProduto(produto)}</p>${acao}</div></div>`;
   $('adicionar')?.addEventListener('submit', evento => {
     evento.preventDefault();
     const quantidade = evento.currentTarget.querySelector('input').valueAsNumber;
-    carrinho.set(produto.id, (carrinho.get(produto.id) || 0) + quantidade);
-    salvarCarrinho();
-    montarCarrinho();
-    contar('adicionar-ao-carrinho');
     $('produto-dialog').close();
-    $('aviso').textContent = quantidade + ' × ' + produto.nomeCompleto + ' no carrinho.';
+    adicionarProduto(produto, quantidade, origem);
   });
   $('produto-dialog').showModal();
   contar('ver-produto');
+}
+
+function saldoProduto(produto) {
+  return produto.estoque - (carrinho.get(produto.id) || 0);
+}
+
+function adicionarProduto(produto, quantidade, origem) {
+  if (!Number.isInteger(quantidade) || quantidade < 1 || quantidade > saldoProduto(produto)) return;
+  carrinho.set(produto.id, (carrinho.get(produto.id) || 0) + quantidade);
+  salvarCarrinho();
+  montarCarrinho();
+  contar('adicionar-ao-carrinho');
+  const contador = $('contador');
+  if (!movimentoReduzido.matches) {
+    contador.getAnimations().forEach(animacao => animacao.cancel());
+    contador.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.4)' }, { transform: 'scale(1)' }],
+      { duration: 320, easing: 'ease-out' });
+  }
+  origemAviso = origem;
+  const nome = `${quantidade} × ${produto.nomeCompleto}`;
+  $('aviso-foto').innerHTML = imagem(produto, true);
+  $('aviso-nome').textContent = nome;
+  $('aviso-adicao').hidden = false;
+  $('aviso').textContent = `Adicionado ao carrinho. ${nome}. Carrinho com ${$('barra-itens').textContent}.`;
+  programarFechamentoAviso();
+}
+
+function fecharAviso() {
+  clearTimeout(esperaAviso);
+  $('aviso-adicao').hidden = true;
+  $('aviso').textContent = '';
+}
+
+function programarFechamentoAviso() {
+  clearTimeout(esperaAviso);
+  if (!$('aviso-adicao').matches(':hover, :focus-within')) {
+    esperaAviso = setTimeout(fecharAviso, 9000);
+  }
 }
 
 function percentual(codigo) {
@@ -158,11 +200,19 @@ function resumo() {
 
 function atualizarTotais() {
   const { linhas, subtotal, desconto, total } = resumo();
-  $('contador').textContent = linhas.reduce((soma, linha) => soma + linha.quantidade, 0);
+  const quantidade = linhas.reduce((soma, linha) => soma + linha.quantidade, 0);
+  const valor = moeda(total);
+  $('contador').textContent = quantidade;
+  $('barra-carrinho').hidden = !quantidade;
+  $('barra-itens').textContent = quantidade + (quantidade === 1 ? ' item' : ' itens');
+  $('barra-total').textContent = valor;
   $('subtotal').textContent = moeda(subtotal);
   $('desconto').textContent = '− ' + moeda(desconto);
   $('linha-desconto').hidden = !desconto;
-  $('total').textContent = moeda(total);
+  $('total').textContent = valor;
+  document.querySelectorAll('[data-adicionar]').forEach(botao => {
+    botao.setAttribute('aria-disabled', String(saldoProduto(ids.get(botao.dataset.adicionar)) <= 0));
+  });
   atualizarPagamento(total);
 }
 
@@ -181,7 +231,12 @@ function atualizarPagamento(total = resumo().total) {
     : entrega
       ? 'A loja confirma estoque e frete pelo WhatsApp antes do pagamento.' +
         (possuiPix ? ' O Pix pelo site está disponível para retirada no salão.' : '')
-      : 'A loja confirma o estoque e o pagamento pelo WhatsApp.';
+      : pagamento.value === 'Cartão de crédito'
+        ? 'A loja confirma o estoque e envia o link para pagar com cartão pelo WhatsApp.'
+        : 'A loja confirma o estoque pelo WhatsApp. Você paga ao retirar no salão.';
+  if (entrega && pagamento.value === 'Cartão de crédito') {
+    $('pagamento-aviso').textContent += ' Você recebe o link para pagar com cartão pelo WhatsApp.';
+  }
 }
 
 function montarCarrinho() {
@@ -194,7 +249,8 @@ function montarCarrinho() {
       <button type="button" data-remover="${id}" aria-label="Remover ${nome}">Remover</button></div></div>`;
   }).join('') : '<p>Seu carrinho está vazio.</p>';
   $('pedido').hidden = !linhas.length;
-  $('carrinho-rodape').hidden = !linhas.length;
+  $('carrinho-resumo').hidden = !linhas.length;
+  $('passo-produtos').hidden = !linhas.length;
   atualizarTotais();
 }
 
@@ -267,10 +323,11 @@ function finalizar(evento) {
       ajustarQrPix();
       pedidoPix = { dados, mensagem: mensagem + '\nIdentificador Pix: ' + txid + '\nVou anexar o comprovante aqui.' };
       $('carrinho-conteudo').hidden = true;
+      $('carrinho-titulo').hidden = true;
+      $('pix-titulo').hidden = false;
       $('pix-pagamento').hidden = false;
       $('carrinho').setAttribute('aria-labelledby', 'pix-titulo');
-      $('carrinho').scrollTop = 0;
-      $('pix-pagamento').scrollTop = 0;
+      $('pix-rolagem').scrollTop = 0;
       $('pix-titulo').focus();
     } catch {
       $('carrinho-aviso').textContent = 'O Pix está indisponível. Escolha outra forma de pagamento.';
@@ -341,8 +398,22 @@ function voltarAoCarrinho() {
   $('pix-pagamento').hidden = true;
   $('pix-qr').removeAttribute('src');
   $('pix-codigo').value = '';
+  $('pix-titulo').hidden = true;
+  $('carrinho-titulo').hidden = false;
   $('carrinho-conteudo').hidden = false;
   $('carrinho').setAttribute('aria-labelledby', 'carrinho-titulo');
+}
+
+function abrirCarrinho() {
+  if ($('aviso-adicao').contains(document.activeElement)) {
+    (origemAviso?.isConnected ? origemAviso : $('abrir-carrinho')).focus({ preventScroll: true });
+  }
+  fecharAviso();
+  atualizarTotais();
+  $('carrinho-aviso').textContent = ajustes;
+  $('carrinho').showModal();
+  $('carrinho-rolagem').scrollTop = 0;
+  $('carrinho-titulo').focus();
 }
 
 $('categoria').innerHTML = '<option value="">Todas</option>';
@@ -378,13 +449,37 @@ $('categoria').addEventListener('change', () => {
 });
 $('ordem').addEventListener('change', montarCatalogo);
 document.querySelector('main').addEventListener('click', evento => {
+  const adicionar = evento.target.closest('[data-adicionar]');
+  if (adicionar) {
+    adicionarProduto(ids.get(adicionar.dataset.adicionar), 1, adicionar);
+    return;
+  }
   const botao = evento.target.closest('[data-produto]');
-  if (botao) abrirProduto(ids.get(botao.dataset.produto));
+  if (botao) {
+    fecharAviso();
+    abrirProduto(ids.get(botao.dataset.produto), botao);
+  }
 });
-$('abrir-carrinho').addEventListener('click', () => {
-  $('carrinho-aviso').textContent = ajustes;
-  $('carrinho').showModal();
+['abrir-carrinho', 'barra-finalizar', 'aviso-ver'].forEach(id => {
+  $(id).addEventListener('click', abrirCarrinho);
 });
+$('aviso-continuar').addEventListener('click', () => {
+  fecharAviso();
+  (origemAviso?.isConnected ? origemAviso : $('abrir-carrinho')).focus({ preventScroll: true });
+});
+['pointerenter', 'focusin'].forEach(tipo => {
+  $('aviso-adicao').addEventListener(tipo, () => clearTimeout(esperaAviso));
+});
+['pointerleave', 'focusout'].forEach(tipo => {
+  $('aviso-adicao').addEventListener(tipo, () => requestAnimationFrame(programarFechamentoAviso));
+});
+$('carrinho-continuar').addEventListener('click', () => $('carrinho').close());
+const medirBarras = new ResizeObserver(() => {
+  document.documentElement.style.setProperty('--altura-topo', document.querySelector('.topo-loja').offsetHeight + 'px');
+  document.documentElement.style.setProperty('--altura-barra-carrinho', $('barra-carrinho').offsetHeight + 'px');
+});
+medirBarras.observe(document.querySelector('.topo-loja'));
+medirBarras.observe($('barra-carrinho'));
 $('itens').addEventListener('change', evento => {
   const campo = evento.target;
   const produto = ids.get(campo.dataset.quantidade);
@@ -426,7 +521,10 @@ $('pix-voltar').addEventListener('click', () => {
   voltarAoCarrinho();
   $('finalizar').focus();
 });
-$('carrinho').addEventListener('close', voltarAoCarrinho);
+$('carrinho').addEventListener('close', () => {
+  voltarAoCarrinho();
+  if (document.activeElement === document.body) $('abrir-carrinho').focus({ preventScroll: true });
+});
 montarCarrinho();
 iniciarEstatisticas();
 
