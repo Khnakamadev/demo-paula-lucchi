@@ -1,4 +1,5 @@
-const categorias = ['Shampoo', 'Condicionador', 'Máscara', 'Tratamento', 'Finalizador', 'Óleo', 'Perfume capilar', 'Kits'];
+const categoriaKitNatal = 'Kits de Natal';
+const categorias = ['Shampoo', 'Condicionador', 'Máscara', 'Tratamento', 'Finalizador', 'Óleo', 'Perfume capilar', 'Kits', categoriaKitNatal];
 const normalizar = valor => String(valor ?? '').trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const moeda = centavos => (centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const escapar = valor => String(valor ?? '').replace(/[&<>"']/g, caractere => ({
@@ -66,7 +67,7 @@ async function carregarCatalogo() {
   const remoto = CONFIG.PRODUTOS_CSV_URL.trim();
   const origem = remoto ? urlWeb(remoto) : 'produtos.json';
   if (!origem) throw new Error('Endereço do catálogo inválido.');
-  const resposta = await fetch(origem + (origem.indexOf('?') < 0 ? '?v=202612071358' : '&v=202612071358'), { cache: 'no-cache' });
+  const resposta = await fetch(origem + (origem.indexOf('?') < 0 ? '?v=202612071737' : '&v=202612071737'), { cache: 'no-cache' });
   if (!resposta.ok) throw new Error('Catálogo indisponível.');
   const dados = remoto ? lerCSV(await resposta.text()) : await resposta.json();
   const ids = new Set();
@@ -89,7 +90,9 @@ async function carregarCatalogo() {
     }
     ids.add(id);
     nomesCategorias.set(chaveCategoria, categoria);
+    const itens = Array.isArray(linha.itens_kit) ? linha.itens_kit : String(linha.itens_kit ?? '').split(/[,;|]/);
     return { ...linha, id, nome, nomeCompleto, marca, categoria, preco, estoque, precoAntigo: centavos(linha.preco_antigo),
+      itens_kit: itens.map(item => String(item).trim()).filter(Boolean),
       destaque: normalizar(linha.destaque) === 'sim',
       ordem_destaque: Number.isSafeInteger(ordem) && ordem > 0 ? ordem : Infinity };
   });
@@ -112,7 +115,7 @@ function ilustracao(categoria, fundo = true) {
     <text x="160" y="${alturaRotulo + 25}" text-anchor="middle" font-family="Georgia" font-size="10" fill="${escuro}">Paula Lucchi</text>
     <path d="M140 ${alturaRotulo + 33}h40" stroke="${acento}" stroke-width=".8"/>
     <text x="160" y="${alturaRotulo + 48}" text-anchor="middle" font-family="sans-serif" font-size="7" letter-spacing="1" fill="${escuro}">${categoria.toUpperCase()}</text>`;
-  const produto = categoria === 'Kits' ? `<g transform="translate(-30 0) rotate(-7 160 240)">${embalagem}</g><g transform="translate(105 66) scale(.74)">${embalagem}</g>` : embalagem;
+  const produto = ['Kits', categoriaKitNatal].includes(categoria) ? `<g transform="translate(-30 0) rotate(-7 160 240)">${embalagem}</g><g transform="translate(105 66) scale(.74)">${embalagem}</g>` : embalagem;
   const cenario = fundo ? `<rect width="320" height="300" fill="${papel}"/>
     <path d="M55 246v-93a105 105 0 0 1 210 0v93M40 246h240" fill="none" stroke="${acento}" stroke-width=".8"/>` : '';
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 300">

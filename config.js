@@ -12,6 +12,10 @@
   PIX_CIDADE: 'COLATINA',
   // Cada valor é um percentual. Use {} para desativar cupons.
   CUPONS: { BEMVINDA10: 10 },
+  NATAL: true,
+  NATAL_CUPOM: '',
+  NATAL_DESCONTO: 0,
+  NATAL_DATA_LIMITE: '2026-12-24',
   PRODUTOS_CSV_URL: '',
   // Use o endereço completo do formulário terminado em /formResponse.
   PEDIDOS_FORM_URL: '',

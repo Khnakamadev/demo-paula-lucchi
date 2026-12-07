@@ -13,6 +13,58 @@ const telaPixMovel = matchMedia('(max-width: 768px), (any-pointer: coarse)');
 const movimentoReduzido = matchMedia('(prefers-reduced-motion: reduce)');
 const ids = new Map();
 const eventos = [];
+const fotosNatal = new Set(['absolut-mascara-500g', 'pro-leavein-150ml', 'dark-shampoo-1l', 'dark-cond-1l']);
+const cupomNatal = String(CONFIG.NATAL_CUPOM ?? '').trim().toUpperCase();
+const cupons = { ...CONFIG.CUPONS };
+if (cupomNatal) delete cupons[cupomNatal];
+
+function iniciarNatal() {
+  if (!CONFIG.NATAL) return;
+
+  const dia = 86_400_000;
+  const dataLimite = CONFIG.NATAL_DATA_LIMITE;
+  const limite = Date.parse(dataLimite + 'T00:00:00Z');
+  if (!Number.isFinite(limite) || new Date(limite).toISOString().slice(0, 10) !== dataLimite) return;
+
+  const dataLocal = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit'
+  });
+  const faixa = $('faixa-natal');
+  const data = $('natal-data');
+  const oferta = $('natal-oferta');
+  data.dateTime = dataLimite;
+  data.textContent = dataLimite.slice(5).split('-').reverse().join('/');
+
+  function atualizarFaixa() {
+    const hoje = Date.parse(dataLocal.format(new Date()) + 'T00:00:00Z');
+    const dias = (limite - hoje) / dia;
+    faixa.hidden = dias < 0;
+    if (faixa.hidden) {
+      if (cupomNatal) delete cupons[cupomNatal];
+      if (cupomNatal && cupom === cupomNatal) {
+        cupom = '';
+        $('cupom').value = '';
+        $('cupom-aviso').textContent = 'O cupom de Natal expirou.';
+        salvarCarrinho();
+        montarCarrinho();
+      }
+      return false;
+    }
+
+    $('natal-contagem').textContent = dias === 0 ? 'Último dia' : dias === 1 ? 'Falta 1 dia' : 'Faltam ' + dias + ' dias';
+    if (cupomNatal) cupons[cupomNatal] = CONFIG.NATAL_DESCONTO;
+    const desconto = percentual(cupomNatal);
+    oferta.hidden = !desconto;
+    if (desconto) oferta.textContent = 'Use o cupom ' + cupomNatal + ' e ganhe ' + desconto.toLocaleString('pt-BR') + '% off';
+    return true;
+  }
+
+  if (atualizarFaixa()) {
+    const relogio = setInterval(() => {
+      if (!atualizarFaixa()) clearInterval(relogio);
+    }, 60_000);
+  }
+}
 
 function iniciarEstatisticas() {
   const codigo = CONFIG.GOATCOUNTER_CODE.trim();
@@ -32,17 +84,23 @@ function contar(path) {
   else if (eventos.length < 30) eventos.push(path);
 }
 
-function imagem(produto, miniatura = false) {
+function imagem(produto, miniatura = false, natal = false) {
   const alternativa = ilustracao(produto.categoria);
-  const foto = urlWeb(produto.foto_url, true) || alternativa;
+  const fotoCatalogo = urlWeb(produto.foto_url, true) || alternativa;
+  const foto = natal ? 'fotos-natal/' + produto.id + '.jpg' : fotoCatalogo;
   const tamanho = miniatura ? 52 : 320;
   const alt = miniatura || foto === alternativa ? '' : escapar(produto.nome);
-  return `<img class="produto-img" width="${tamanho}" height="${tamanho}" alt="${alt}" loading="${miniatura ? 'eager' : 'lazy'}" decoding="async" src="${escapar(foto)}" data-alternativa="${escapar(alternativa)}">`;
+  return `<img class="produto-img" width="${tamanho}" height="${tamanho}" alt="${alt}" loading="${miniatura ? 'eager' : 'lazy'}" decoding="async" src="${escapar(foto)}" data-alternativa="${escapar(alternativa)}"${natal ? ` data-foto-catalogo="${escapar(fotoCatalogo)}"` : ''}>`;
 }
 
 document.addEventListener('error', evento => {
   const img = evento.target;
   if (!img.dataset?.alternativa || img.src === img.dataset.alternativa) return;
+  if (img.dataset.fotoCatalogo && img.dataset.fotoCatalogo !== img.dataset.alternativa) {
+    img.src = img.dataset.fotoCatalogo;
+    delete img.dataset.fotoCatalogo;
+    return;
+  }
   img.src = img.dataset.alternativa;
   img.alt = '';
 }, true);
@@ -58,14 +116,19 @@ function botaoAdicionar(produto, id, nome) {
 }
 
 function cartao(produto) {
+  const kitNatal = produto.categoria === categoriaKitNatal;
+  const itensKit = kitNatal ? produto.itens_kit.map(id => ids.get(id)?.nome).filter(Boolean) : [];
   const selo = !produto.estoque ? 'Esgotado' : produto.destaque ? 'Destaque' : '';
   const id = escapar(produto.id);
   const nome = escapar(produto.nome);
   const acao = botaoAdicionar(produto, id, nome);
   return `<article class="card"><button class="card-detalhes" type="button" data-produto="${id}">
-    ${imagem(produto)}${selo ? `<span class="selo">${selo}</span>` : ''}
+    ${imagem(produto)}${(selo || kitNatal) ? `<span class="selo">${kitNatal ? 'Embalagem de presente' : selo}</span>` : ''}
     ${produto.marca ? `<span class="produto-marca">${escapar(produto.marca)}</span>` : ''}
-    <span class="produto-nome">${nome}</span>${precoProduto(produto)}</button>${acao}</article>`;
+    <span class="produto-nome">${nome}</span>
+    ${itensKit.length ? `<span class="kit-natal-itens">Inclui ${escapar(itensKit.join(' · '))}</span>` : ''}
+    ${kitNatal && !produto.estoque ? '<span class="kit-natal-itens">Esgotado</span>' : ''}
+    ${precoProduto(produto)}</button>${acao}</article>`;
 }
 
 function cartaoDestaque(produto, indice) {
@@ -76,7 +139,7 @@ function cartaoDestaque(produto, indice) {
   const beneficio = segundaFrase || primeiraFrase;
   return `<li class="destaque-card">
     <button class="destaque-detalhes" type="button" data-produto="${id}" aria-label="Ver detalhes de ${nome}">
-      <span class="destaque-foto">${imagem(produto)}<span class="destaque-numero" aria-hidden="true">${numero}</span></span>
+      <span class="destaque-foto">${imagem(produto, false, CONFIG.NATAL && fotosNatal.has(produto.id))}<span class="destaque-numero" aria-hidden="true">${numero}</span></span>
       ${produto.marca ? `<span class="destaque-marca">${escapar(produto.marca)}</span>` : ''}
       <span class="destaque-nome">${nome}</span>
     </button>
@@ -227,7 +290,6 @@ function programarFechamentoAviso() {
 }
 
 function percentual(codigo) {
-  const cupons = CONFIG.CUPONS || {};
   const valor = Object.hasOwn(cupons, codigo) ? Number(cupons[codigo]) : 0;
   return valor > 0 && valor <= 100 ? valor : 0;
 }
@@ -242,7 +304,6 @@ function restaurarCarrinho() {
       if (quantidade > limite) ajustes = 'Atualizamos seu carrinho conforme o estoque disponível.';
       if (limite) carrinho.set(id, Math.min(limite, quantidade));
     }
-    salvarCarrinho();
   } catch {
     // A loja continua funcionando se o navegador bloquear o armazenamento.
   }
@@ -592,9 +653,10 @@ $('carrinho').addEventListener('close', () => {
 });
 montarCarrinho();
 iniciarEstatisticas();
+iniciarNatal();
 
 carregarCatalogo().then(dados => {
-  produtos = dados;
+  produtos = CONFIG.NATAL ? dados : dados.filter(produto => produto.categoria !== categoriaKitNatal);
   const disponiveis = new Set(produtos.map(produto => produto.categoria));
   const nomes = [...categorias.filter(categoria => disponiveis.has(categoria)),
     ...Array.from(disponiveis).filter(categoria => !categorias.includes(categoria))];
@@ -604,7 +666,9 @@ carregarCatalogo().then(dados => {
   $('categoria').insertAdjacentHTML('beforeend', opcoes.map(nome => `<option>${nome}</option>`).join(''));
   produtos.forEach(produto => ids.set(produto.id, produto));
   restaurarCarrinho();
+  if (!cupom && percentual(cupomNatal)) cupom = cupomNatal;
   $('cupom').value = cupom;
+  salvarCarrinho();
   montarCarrinho();
   montarDestaques();
   montarCatalogo();
