@@ -1,34 +1,135 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Painel da administradora | Paula Lucchi</title>
-<link rel="icon" href="data:,">
-<script src="tema.js?v=202612071737"></script>
-<link rel="stylesheet" href="estilo.css?v=202612071737">
-<script defer src="config.js?v=202612071737"></script>
-<script defer src="catalogo.js?v=202612071737"></script>
-<script defer src="admin.js?v=202612071737"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Painel da loja | Paula Lucchi</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="estilo.css?v=202612071912">
+  <link rel="stylesheet" href="admin.css?v=202612071912">
+  <script defer src="config.js?v=202612071912"></script>
+  <script defer src="catalogo.js?v=202612071912"></script>
+  <script defer src="firebase-config.js?v=202612071912"></script>
+  <script defer src="painel-dados.js?v=202612071912"></script>
+  <script defer src="conexao-loja.js?v=202612071912"></script>
+  <script defer src="admin.js?v=202612071912"></script>
 </head>
-<body>
-<main class="container bloco texto">
-<a href="index.html">← Voltar à loja</a>
-<h1>Painel da administradora</h1>
-<p>Entre com a conta Google autorizada para editar o catálogo e ver os pedidos.<br>O GoatCounter usa a conta criada para as estatísticas.</p>
-<nav class="painel-links" aria-label="Ferramentas da loja">
-<span data-painel="ADMIN_PLANILHA_PRODUTOS_URL">Editar produtos</span>
-<span data-painel="ADMIN_PLANILHA_PEDIDOS_URL">Ver pedidos / histórico de vendas</span>
-<span data-painel="ADMIN_ESTATISTICAS_URL">Ver visitas e o que os clientes fazem</span>
-</nav>
-<h2>Catálogo atual</h2>
-<p id="previsao" role="status">Carregando catálogo…</p>
-<dl class="metricas" id="metricas" hidden>
-<div><dt>Total de produtos</dt><dd id="total-produtos"></dd></div>
-<div><dt>Esgotados</dt><dd id="total-esgotados"></dd></div>
-<div><dt>Destaques</dt><dd id="total-destaques"></dd></div>
-</dl>
-</main>
+<body class="painel">
+  <header class="painel-topo">
+    <div class="painel-largura painel-linha">
+      <a class="marca" href="index.html" aria-label="Paula Lucchi, abrir vitrine">Paula Lucchi</a>
+      <button type="button" id="sair" hidden>Sair</button>
+    </div>
+  </header>
+  <main class="painel-largura painel-corpo">
+    <section id="entrada-painel" class="entrada-painel" aria-labelledby="titulo-login">
+      <div class="entrada-marca"><p>Paula Lucchi</p><span>Painel da loja</span></div>
+      <div class="entrada-conteudo">
+        <h1 id="titulo-login">Entre no seu painel</h1>
+        <form id="login">
+          <label>E-mail <input id="login-email" type="email" autocomplete="username" maxlength="254" required></label>
+          <label>Senha <input id="login-senha" type="password" autocomplete="current-password" required></label>
+          <button class="botao" id="entrar" type="submit" disabled>Entrar</button>
+          <button class="painel-link" id="redefinir" type="button" disabled>Esqueci minha senha</button>
+        </form>
+        <p id="login-retorno" class="painel-retorno" role="status">Conectando ao Firebase…</p>
+      </div>
+    </section>
+    <div id="area-painel" hidden>
+      <div class="painel-barra">
+        <nav class="painel-abas" aria-label="Navegação do painel">
+          <button type="button" data-aba="inicio" aria-controls="aba-inicio" aria-current="page">Início</button>
+          <button type="button" data-aba="pedidos" aria-controls="aba-pedidos">Pedidos</button>
+          <button type="button" data-aba="produtos" aria-controls="aba-produtos">Produtos</button>
+          <button type="button" data-aba="clientes" aria-controls="aba-clientes">Clientes</button>
+          <button type="button" data-aba="loja" aria-controls="aba-loja">Loja</button>
+        </nav>
+        <button type="button" id="atualizar-painel">Atualizar dados</button>
+      </div>
+      <p id="painel-retorno" class="painel-retorno" role="status" hidden></p>
+      <div id="painel-paginas" hidden>
+        <section id="aba-inicio" aria-labelledby="titulo-inicio">
+          <h1 id="titulo-inicio">Resumo da loja</h1>
+          <div class="indicadores" id="indicadores"></div>
+          <section class="painel-cartao" aria-labelledby="titulo-grafico">
+            <h2 id="titulo-grafico">Vendas nos últimos 14 dias</h2>
+            <div id="grafico-vendas"></div>
+          </section>
+          <div class="painel-colunas">
+            <section class="painel-cartao"><h2>Estoque baixo</h2><div id="estoque-baixo"></div></section>
+            <section class="painel-cartao"><h2>5 mais vendidos</h2><div id="mais-vendidos"></div></section>
+          </div>
+        </section>
+        <section id="aba-pedidos" aria-labelledby="titulo-pedidos" hidden>
+          <h1 id="titulo-pedidos">Pedidos</h1>
+          <div class="painel-ferramentas">
+            <label>Situação <select id="filtrar-pedidos"></select></label>
+            <button type="button" data-exportar="pedidos">Exportar planilha (CSV)</button>
+          </div>
+          <div id="lista-pedidos" class="painel-lista"></div>
+        </section>
+        <section id="aba-produtos" aria-labelledby="titulo-produtos" hidden>
+          <h1 id="titulo-produtos">Produtos</h1>
+          <div class="painel-ferramentas">
+            <label>Buscar produto <input id="buscar-produtos" type="search" placeholder="Nome, marca ou categoria"></label>
+            <button type="button" class="botao" id="novo-produto">Novo produto</button>
+            <button type="button" id="importar-produtos" hidden>Importar catálogo atual</button>
+          </div>
+          <div id="lista-produtos" class="painel-lista"></div>
+        </section>
+        <section id="aba-clientes" aria-labelledby="titulo-clientes" hidden>
+          <h1 id="titulo-clientes">Clientes</h1>
+          <div class="painel-ferramentas">
+            <label>Buscar cliente <input id="buscar-clientes" type="search" placeholder="Nome ou WhatsApp"></label>
+            <button type="button" data-exportar="clientes">Exportar planilha (CSV)</button>
+          </div>
+          <div id="lista-clientes" class="painel-lista"></div>
+        </section>
+        <section id="aba-loja" aria-labelledby="titulo-loja" hidden>
+          <h1 id="titulo-loja">Configurações da loja</h1>
+          <form id="form-loja">
+            <div id="campos-loja" class="painel-colunas"></div>
+            <section class="painel-cartao" aria-labelledby="titulo-cupons">
+              <h2 id="titulo-cupons">Cupons</h2>
+              <div id="lista-cupons" class="painel-lista"></div>
+              <button type="button" id="novo-cupom">Adicionar cupom</button>
+            </section>
+            <div class="painel-salvar"><p id="loja-retorno" class="painel-retorno" role="status" hidden></p><button class="botao" type="submit">Salvar configurações</button></div>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+  <dialog id="editor-produto" class="painel-dialog" aria-labelledby="titulo-editor">
+    <form id="form-produto">
+      <div class="painel-linha editor-topo"><h2 id="titulo-editor" tabindex="-1">Novo produto</h2><button type="button" id="fechar-editor">Fechar</button></div>
+      <div class="editor-corpo">
+        <label>Nome <input name="nome" maxlength="180" required></label>
+        <label>Marca <input name="marca" maxlength="100"></label>
+        <label>Categoria <input name="categoria" list="editor-categorias" maxlength="80" required></label>
+        <datalist id="editor-categorias"></datalist>
+        <label>Preço (R$) <input name="preco" type="number" inputmode="decimal" min="0.01" max="100000" step="0.01" required></label>
+        <label>Preço antigo (R$, opcional) <input name="preco_antigo" type="number" inputmode="decimal" min="0.01" max="100000" step="0.01"></label>
+        <label>Estoque <input name="estoque" type="number" inputmode="numeric" min="0" max="10000" step="1" required></label>
+        <label class="campo-amplo">Descrição <textarea name="descricao" maxlength="1200" rows="3"></textarea></label>
+        <label class="campo-amplo">Modo de uso <textarea name="modo_de_uso" maxlength="1200" rows="3"></textarea></label>
+        <label class="painel-check"><input name="ativo" type="checkbox"> Aparece na loja</label>
+        <label class="painel-check"><input name="destaque" type="checkbox"> Destaque</label>
+        <label>Ordem do destaque <input name="ordem_destaque" type="number" inputmode="numeric" min="1" max="10000" step="1"></label>
+        <label class="campo-amplo">Códigos dos itens do kit (separados por vírgula) <input name="itens_kit" maxlength="600"></label>
+        <div class="campo-amplo editor-foto">
+          <img id="foto-previa" alt="Prévia da foto" width="88" height="88" hidden>
+          <div>
+            <label>Escolher foto <input id="foto-arquivo" type="file" accept="image/*"></label>
+            <label>Tirar foto <input id="foto-camera" type="file" accept="image/*" capture="environment"></label>
+            <button id="remover-foto" type="button" hidden>Remover foto</button>
+          </div>
+        </div>
+        <label class="campo-amplo">Link ou caminho de foto (opcional) <input name="foto_url" maxlength="400"></label>
+      </div>
+      <div class="editor-rodape"><p id="produto-retorno" class="painel-retorno" role="status" hidden></p><button class="botao" type="submit">Salvar produto</button></div>
+    </form>
+  </dialog>
 </body>
 </html>

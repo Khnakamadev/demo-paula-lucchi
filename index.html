@@ -6,24 +6,22 @@
   <meta name="description" content="Shampoos, máscaras, finalizadores e kits para cuidar do cabelo em casa.">
   <title>Paula Lucchi | Cuidado capilar</title>
   <link rel="icon" href="data:,">
-  <script src="tema.js?v=202612071737"></script>
-  <link rel="stylesheet" href="estilo.css?v=202612071737">
-  <script defer src="config.js?v=202612071737"></script>
-  <script defer src="catalogo.js?v=202612071737"></script>
-  <script defer src="qrcode.js?v=202612071737"></script>
-  <script defer src="pix.js?v=202612071737"></script>
-  <script defer src="loja.js?v=202612071737"></script>
+  <script src="tema.js?v=202612071912"></script>
+  <link rel="stylesheet" href="estilo.css?v=202612071912">
+  <script defer src="config.js?v=202612071912"></script>
+  <script defer src="catalogo.js?v=202612071912"></script>
+  <script defer src="firebase-config.js?v=202612071912"></script>
+  <script defer src="painel-dados.js?v=202612071912"></script>
+  <script defer src="conexao-loja.js?v=202612071912"></script>
+  <script defer src="qrcode.js?v=202612071912"></script>
+  <script defer src="pix.js?v=202612071912"></script>
+  <script defer src="loja.js?v=202612071912"></script>
 </head>
 <body>
 <a class="skip" href="#catalogo">Ir ao catálogo</a>
 <header class="topo topo-loja">
-  <aside class="faixa-natal" id="faixa-natal" aria-label="Natal Paula Lucchi" hidden>
-    <div class="container faixa-natal-conteudo">
-      <span><strong>Natal Paula Lucchi</strong> · Retire seu presente no salão até <time id="natal-data"></time></span>
-      <span class="natal-contagem" id="natal-contagem"></span>
-      <span class="natal-oferta" id="natal-oferta" hidden></span>
-    </div>
-  </aside>
+  <aside class="faixa-loja" id="avisos-loja" aria-label="Avisos da loja" hidden></aside>
+  <div id="campanhas-loja" hidden></div>
   <div class="container barra">
     <a class="marca" href="index.html">Paula Lucchi</a>
     <form role="search" id="busca-form">
@@ -36,8 +34,8 @@
 <main>
   <section class="container hero">
     <picture class="hero-foto">
-      <source media="(max-width: 649px)" srcset="capa/capa-celular.jpg?v=202612071737" width="960" height="1200">
-      <img src="capa/capa.jpg?v=202612071737" width="1664" height="936" alt="" fetchpriority="high">
+      <source media="(max-width: 649px)" srcset="capa/capa-celular.jpg?v=202612071912" width="960" height="1200">
+      <img src="capa/capa.jpg?v=202612071912" width="1664" height="936" alt="" fetchpriority="high">
     </picture>
     <div class="hero-texto">
       <p class="rotulo">O salão, em casa</p>
@@ -57,8 +55,7 @@
       </div>
       <a href="#catalogo">Ver catálogo <span aria-hidden="true">↗</span></a>
     </div>
-    <ul class="container vitrine-lista" id="destaques" role="list" aria-label="Produtos em destaque" hidden></ul>
-    <div class="vitrine-pontos" id="destaques-pontos" role="group" aria-label="Navegar pelos destaques" hidden></div>
+    <ul class="container vitrine-lista" id="destaques" role="list" aria-label="Produtos em destaque" tabindex="0" hidden></ul>
     <p class="container" id="destaques-mensagem" role="status" hidden></p>
   </section>
   <section class="container bloco" id="catalogo" aria-labelledby="catalogo-titulo">
@@ -84,7 +81,7 @@
 </main>
 <footer>
   <div class="container rodape">
-    <div><a class="marca" href="index.html">Paula Lucchi</a><p data-info="RESPONSAVEL" hidden></p><p data-info="ENDERECO"></p><p data-info="DOCUMENTO"></p></div>
+    <div><a class="marca" href="index.html">Paula Lucchi</a><p data-info="RESPONSAVEL" hidden></p><p data-info="ENDERECO"></p><p data-info="HORARIO_RETIRADA" hidden></p><p data-info="DOCUMENTO"></p></div>
     <div><a data-whatsapp hidden>WhatsApp</a><p data-whatsapp-pendente>WhatsApp [a configurar]</p><a data-instagram hidden>Instagram</a><p data-instagram-pendente>Instagram [a configurar]</p><a data-email hidden>E-mail</a></div>
     <nav aria-label="Políticas da loja"><a href="privacidade.html">Privacidade</a><a href="termos.html">Termos de uso</a><a href="trocas.html">Trocas e devoluções</a></nav>
   </div>
@@ -130,10 +127,13 @@
           <label for="cupom">Cupom</label>
           <div class="cupom"><input id="cupom" maxlength="40"><button id="aplicar-cupom" type="button">Aplicar</button></div>
           <p id="cupom-aviso" class="retorno-carrinho" role="status"></p>
+          <p id="frete-aviso" class="frete-aviso" role="status" hidden></p>
           <section class="secao-pedido" aria-labelledby="passo-recebimento">
             <h3 class="passo-carrinho" id="passo-recebimento"><span>2</span> Retirada ou entrega</h3>
             <label>Como receber <select id="retirada"><option>Retirar no salão</option><option>Combinar entrega</option></select></label>
-            <label>Seu nome <input id="nome" maxlength="100" autocomplete="name" required></label>
+            <label>Seu nome <input id="nome" maxlength="80" autocomplete="name" required></label>
+            <label>Seu WhatsApp <input id="whatsapp-cliente" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" placeholder="(27) 99999-9999" required></label>
+            <p id="horario-carrinho" class="muted" hidden></p>
             <label>Observação (opcional) <textarea id="observacao" maxlength="300" rows="2"></textarea></label>
           </section>
           <section class="secao-pedido" aria-labelledby="passo-pagamento">
@@ -143,7 +143,8 @@
               <option value="Pix" id="opcao-pix" hidden disabled>Pix pelo site</option>
               <option value="Pagar na retirada" id="opcao-retirada">Pagar na retirada</option>
             </select></label>
-            <p class="muted"><span id="pagamento-aviso"></span> Consulte a <a href="privacidade.html">política de privacidade</a>.</p>
+            <p class="muted" id="pagamento-aviso"></p>
+            <label class="consentimento"><input id="aceite-privacidade" type="checkbox" required><span>Concordo com a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
           </section>
         </form>
       </div>

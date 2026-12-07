@@ -8,62 +8,53 @@ let pedidoPix = null;
 let esperaBusca;
 let esperaAviso;
 let origemAviso;
-const chavePix = CONFIG.PIX_CHAVE.trim();
+let loja = ajustesLoja();
+let catalogoAtual;
+let catalogoPendente;
+let tentativaPedido;
+let relogioLoja;
+let natalAtivo = false;
 const telaPixMovel = matchMedia('(max-width: 768px), (any-pointer: coarse)');
 const movimentoReduzido = matchMedia('(prefers-reduced-motion: reduce)');
 const ids = new Map();
 const eventos = [];
 const fotosNatal = new Set(['absolut-mascara-500g', 'pro-leavein-150ml', 'dark-shampoo-1l', 'dark-cond-1l']);
-const cupomNatal = String(CONFIG.NATAL_CUPOM ?? '').trim().toUpperCase();
-const cupons = { ...CONFIG.CUPONS };
-if (cupomNatal) delete cupons[cupomNatal];
+let cupons = cuponsAtivos(loja);
+const aberta = () => loja.ABERTA && !loja.FERIAS;
+const whatsappLoja = mensagem => whatsapp(mensagem, loja);
 
-function iniciarNatal() {
-  if (!CONFIG.NATAL) return;
-
-  const dia = 86_400_000;
-  const dataLimite = CONFIG.NATAL_DATA_LIMITE;
-  const limite = Date.parse(dataLimite + 'T00:00:00Z');
-  if (!Number.isFinite(limite) || new Date(limite).toISOString().slice(0, 10) !== dataLimite) return;
-
-  const dataLocal = new Intl.DateTimeFormat('sv-SE', {
-    timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit'
-  });
-  const faixa = $('faixa-natal');
-  const data = $('natal-data');
-  const oferta = $('natal-oferta');
-  data.dateTime = dataLimite;
-  data.textContent = dataLimite.slice(5).split('-').reverse().join('/');
-
-  function atualizarFaixa() {
-    const hoje = Date.parse(dataLocal.format(new Date()) + 'T00:00:00Z');
-    const dias = (limite - hoje) / dia;
-    faixa.hidden = dias < 0;
-    if (faixa.hidden) {
-      if (cupomNatal) delete cupons[cupomNatal];
-      if (cupomNatal && cupom === cupomNatal) {
-        cupom = '';
-        $('cupom').value = '';
-        $('cupom-aviso').textContent = 'O cupom de Natal expirou.';
-        salvarCarrinho();
-        montarCarrinho();
-      }
-      return false;
-    }
-
-    $('natal-contagem').textContent = dias === 0 ? 'Último dia' : dias === 1 ? 'Falta 1 dia' : 'Faltam ' + dias + ' dias';
-    if (cupomNatal) cupons[cupomNatal] = CONFIG.NATAL_DESCONTO;
-    const desconto = percentual(cupomNatal);
-    oferta.hidden = !desconto;
-    if (desconto) oferta.textContent = 'Use o cupom ' + cupomNatal + ' e ganhe ' + desconto.toLocaleString('pt-BR') + '% off';
-    return true;
+function atualizarFaixas() {
+  const hoje = diaLoja();
+  const ativas = campanhasAtivas(loja, hoje);
+  natalAtivo = ativas.some(({ chave }) => chave === 'NATAL');
+  cupons = cuponsAtivos(loja, hoje);
+  const aviso = $('avisos-loja');
+  const volta = dataCurta(loja.FERIAS_VOLTA);
+  const mensagens = [
+    loja.FERIAS ? `Estamos de férias.${volta ? ' Voltamos em ' + volta + '.' : ''}` : !loja.ABERTA ? 'A loja está fechada no momento.' : '',
+    loja.AVISO_ATIVO ? loja.AVISO_TEXTO : ''
+  ].filter(Boolean);
+  aviso.innerHTML = mensagens.map(texto => `<p class="container">${escapar(texto)}</p>`).join('');
+  aviso.hidden = !mensagens.length;
+  const campanhas = $('campanhas-loja');
+  campanhas.innerHTML = ativas.map(({ nome, data, codigo }) => {
+    const dias = (Date.parse(data) - Date.parse(hoje)) / 86_400_000;
+    const contagem = dias === 0 ? 'Último dia' : `Falta${dias === 1 ? '' : 'm'} ${dias} dia${dias === 1 ? '' : 's'}`;
+    const desconto = percentual(codigo);
+    return `<aside class="faixa-natal"><div class="container faixa-natal-conteudo">
+      <span><strong>${nome} Paula Lucchi</strong> · Até <time datetime="${data}">${dataCurta(data).slice(0, 5)}</time></span>
+      <span class="natal-contagem">${contagem}</span>${desconto ? `<span class="natal-oferta">Use ${escapar(codigo)} e ganhe ${desconto.toLocaleString('pt-BR')}% de desconto</span>` : ''}
+    </div></aside>`;
+  }).join('');
+  campanhas.hidden = !ativas.length;
+  $('abrir-carrinho').disabled = !aberta();
+  if (cupom && !percentual(cupom)) {
+    cupom = '';
+    $('cupom').value = '';
+    $('cupom-aviso').textContent = 'O cupom saiu de validade.';
+    salvarCarrinho();
   }
-
-  if (atualizarFaixa()) {
-    const relogio = setInterval(() => {
-      if (!atualizarFaixa()) clearInterval(relogio);
-    }, 60_000);
-  }
+  relogioLoja = hoje;
 }
 
 function iniciarEstatisticas() {
@@ -90,7 +81,7 @@ function imagem(produto, miniatura = false, natal = false) {
   const foto = natal ? 'fotos-natal/' + produto.id + '.jpg' : fotoCatalogo;
   const tamanho = miniatura ? 52 : 320;
   const alt = miniatura || foto === alternativa ? '' : escapar(produto.nome);
-  return `<img class="produto-img" width="${tamanho}" height="${tamanho}" alt="${alt}" loading="${miniatura ? 'eager' : 'lazy'}" decoding="async" src="${escapar(foto)}" data-alternativa="${escapar(alternativa)}"${natal ? ` data-foto-catalogo="${escapar(fotoCatalogo)}"` : ''}>`;
+  return `<img class="produto-img" width="${tamanho}" height="${tamanho}" alt="${alt}" loading="${miniatura ? 'eager' : 'lazy'}" decoding="async" src="${escapar(foto)}" data-alternativa="${escapar(alternativa)}"${natal ? ` data-foto-catalogo="${escapar(fotoCatalogo)}"` : ''}${produto.foto_firestore ? ` data-foto-remota="${escapar(produto.id)}"${natal ? '' : ` data-foto-firestore="${escapar(produto.id)}"`}` : ''}>`;
 }
 
 document.addEventListener('error', evento => {
@@ -99,6 +90,10 @@ document.addEventListener('error', evento => {
   if (img.dataset.fotoCatalogo && img.dataset.fotoCatalogo !== img.dataset.alternativa) {
     img.src = img.dataset.fotoCatalogo;
     delete img.dataset.fotoCatalogo;
+    if (img.dataset.fotoRemota) {
+      img.dataset.fotoFirestore = img.dataset.fotoRemota;
+      mostrarFotoRemota(img);
+    }
     return;
   }
   img.src = img.dataset.alternativa;
@@ -110,9 +105,9 @@ function precoProduto(produto) {
   return `<span class="preco">${moeda(produto.preco)}</span>${antigo}`;
 }
 
-function botaoAdicionar(produto, id, nome) {
-  return produto.estoque ? `<button class="adicionar-direto" type="button" data-adicionar="${id}"
-    aria-label="Adicionar ${nome}" aria-disabled="${saldoProduto(produto) <= 0}">+ Adicionar</button>` : '';
+function botaoAdicionar(produto, id, nome, texto = '+ Adicionar') {
+  return aberta() && produto.estoque ? `<button class="adicionar-direto" type="button" data-adicionar="${id}"
+    aria-label="${texto === '+ Adicionar' ? 'Adicionar' : texto} ${nome}" aria-disabled="${saldoProduto(produto) <= 0}">${texto}</button>` : '';
 }
 
 function cartao(produto) {
@@ -131,21 +126,26 @@ function cartao(produto) {
     ${precoProduto(produto)}</button>${acao}</article>`;
 }
 
-function cartaoDestaque(produto, indice) {
+function cartaoDestaque(produto) {
   const id = escapar(produto.id);
   const nome = escapar(produto.nome);
-  const numero = String(indice + 1).padStart(2, '0');
-  const [primeiraFrase, segundaFrase] = String(produto.descricao ?? '').trim().split(/(?<=[.!?])\s+/);
-  const beneficio = segundaFrase || primeiraFrase;
+  const temDesconto = produto.precoAntigo > produto.preco;
+  const desconto = temDesconto ? Math.floor((produto.precoAntigo - produto.preco) * 100 / produto.precoAntigo) : 0;
   return `<li class="destaque-card">
     <button class="destaque-detalhes" type="button" data-produto="${id}" aria-label="Ver detalhes de ${nome}">
-      <span class="destaque-foto">${imagem(produto, false, CONFIG.NATAL && fotosNatal.has(produto.id))}<span class="destaque-numero" aria-hidden="true">${numero}</span></span>
+      <span class="destaque-foto">${imagem(produto, false, loja.FOTOS_NATAL && natalAtivo && fotosNatal.has(produto.id))}
+        <span class="destaque-selo">Favorito da Paula</span>
+        ${temDesconto ? `<span class="destaque-desconto">${desconto ? `-${desconto}%` : '&lt;1% OFF'}</span>` : ''}
+        ${loja.PRESENTE ? '<span class="destaque-presente">Presente perfeito</span>' : ''}
+      </span>
       ${produto.marca ? `<span class="destaque-marca">${escapar(produto.marca)}</span>` : ''}
       <span class="destaque-nome">${nome}</span>
     </button>
-    ${beneficio ? `<p class="destaque-beneficio">${escapar(beneficio)}</p>` : ''}
-    <p class="destaque-preco">${precoProduto(produto)}</p>
-    ${botaoAdicionar(produto, id, nome) || '<span class="destaque-esgotado">Esgotado</span>'}
+    <p class="destaque-preco">
+      ${temDesconto ? `<span class="destaque-preco-antigo">De <del>${moeda(produto.precoAntigo)}</del></span>` : ''}
+      ${temDesconto ? '<span class="destaque-por">Por</span> ' : ''}<span class="preco">${moeda(produto.preco)}</span>
+    </p>
+    ${botaoAdicionar(produto, id, nome, 'Comprar') || (!produto.estoque ? '<span class="destaque-esgotado">Esgotado</span>' : '')}
   </li>`;
 }
 
@@ -157,39 +157,17 @@ function mostrarMensagemDestaques(mensagem) {
 function montarDestaques() {
   const destaques = produtos.filter(produto => produto.destaque)
     .sort((a, b) => a.ordem_destaque - b.ordem_destaque).slice(0, 4);
+  const lista = $('destaques');
+  lista.hidden = $('destaques-mensagem').hidden = true;
+  lista.replaceChildren();
   if (!destaques.length) {
     mostrarMensagemDestaques('Nenhum destaque no momento.');
     return;
   }
 
-  const lista = $('destaques');
   lista.innerHTML = destaques.map(cartaoDestaque).join('');
   lista.hidden = false;
-  if (destaques.length === 1) return;
-
-  const pontos = $('destaques-pontos');
-  pontos.innerHTML = destaques.map((produto, indice) =>
-    `<button type="button" aria-controls="destaques" aria-label="Mostrar destaque ${indice + 1}: ${escapar(produto.nome)}"></button>`).join('');
-  pontos.hidden = false;
-
-  const botoes = [...pontos.children];
-  const cartoes = [...lista.children];
-  let ativo = 0;
-  botoes[ativo].setAttribute('aria-current', 'true');
-  const posicao = indice => cartoes[indice].offsetLeft - cartoes[0].offsetLeft;
-
-  botoes.forEach((botao, indice) => botao.addEventListener('click', () => {
-    lista.scrollLeft = posicao(indice);
-  }));
-  lista.addEventListener('scroll', () => {
-    if (!lista.clientWidth) return;
-    const passo = posicao(1);
-    const indice = Math.max(0, Math.min(botoes.length - 1, Math.round(lista.scrollLeft / passo)));
-    if (indice === ativo) return;
-    botoes[ativo].removeAttribute('aria-current');
-    ativo = indice;
-    botoes[ativo].setAttribute('aria-current', 'true');
-  }, { passive: true });
+  observarFotos(lista);
 }
 
 function montarCatalogo() {
@@ -204,6 +182,7 @@ function montarCatalogo() {
   $('limpar-filtro').hidden = !filtrando;
   $('catalogo-titulo').textContent = filtrando ? `${categoria || 'Resultados da busca'} (${visiveis.length})` : 'Todos os produtos';
   $('produtos').innerHTML = visiveis.map(cartao).join('');
+  observarFotos($('produtos'));
   $('resultado').textContent = visiveis.length ? visiveis.length + (visiveis.length === 1 ? ' produto' : ' produtos') : 'Nenhum produto encontrado.';
   $('categorias').querySelectorAll('button').forEach(botao => {
     botao.setAttribute('aria-pressed', String(botao.dataset.categoria === categoria));
@@ -224,10 +203,13 @@ function limparFiltros(foco) {
 }
 
 function abrirProduto(produto, origem) {
+  if (!produto) return;
   const saldo = saldoProduto(produto);
-  const aviso = whatsapp('Olá, Paula! Pode me avisar quando ' + produto.nomeCompleto + ' voltar ao estoque?');
+  const aviso = whatsappLoja('Olá, Paula! Pode me avisar quando ' + produto.nomeCompleto + ' voltar ao estoque?');
   let acao;
-  if (!produto.estoque) {
+  if (!aberta()) {
+    acao = '<p>A loja está fechada no momento.</p>';
+  } else if (!produto.estoque) {
     acao = '<p><strong>Esgotado</strong></p>' + (aviso ?
       `<a class="botao" href="${escapar(aviso)}" target="_blank" rel="noopener noreferrer">Avise-me pelo WhatsApp</a>` :
       '<button class="botao" disabled>Avise-me pelo WhatsApp</button><p>WhatsApp a configurar.</p>');
@@ -248,15 +230,22 @@ function abrirProduto(produto, origem) {
     adicionarProduto(produto, quantidade, origem);
   });
   $('produto-dialog').showModal();
+  observarFotos($('produto-detalhes'));
   contar('ver-produto');
 }
 
 function saldoProduto(produto) {
-  return produto.estoque - (carrinho.get(produto.id) || 0);
+  return Math.min(produto.estoque, MAX_QUANTIDADE) - (carrinho.get(produto.id) || 0);
 }
 
 function adicionarProduto(produto, quantidade, origem) {
-  if (!Number.isInteger(quantidade) || quantidade < 1 || quantidade > saldoProduto(produto)) return;
+  if (!aberta() || !produto || !Number.isInteger(quantidade) || quantidade < 1 || quantidade > saldoProduto(produto)) return;
+  if (!carrinho.has(produto.id) && carrinho.size >= MAX_ITENS) {
+    $('aviso').textContent = 'O carrinho já tem 50 produtos diferentes.';
+    abrirCarrinho();
+    $('carrinho-aviso').textContent = $('aviso').textContent || 'O carrinho já tem 50 produtos diferentes.';
+    return;
+  }
   carrinho.set(produto.id, (carrinho.get(produto.id) || 0) + quantidade);
   salvarCarrinho();
   montarCarrinho();
@@ -272,6 +261,7 @@ function adicionarProduto(produto, quantidade, origem) {
   $('aviso-foto').innerHTML = imagem(produto, true);
   $('aviso-nome').textContent = nome;
   $('aviso-adicao').hidden = false;
+  observarFotos($('aviso-foto'));
   $('aviso').textContent = `Adicionado ao carrinho. ${nome}. Carrinho com ${$('barra-itens').textContent}.`;
   programarFechamentoAviso();
 }
@@ -290,8 +280,7 @@ function programarFechamentoAviso() {
 }
 
 function percentual(codigo) {
-  const valor = Object.hasOwn(cupons, codigo) ? Number(cupons[codigo]) : 0;
-  return valor > 0 && valor <= 100 ? valor : 0;
+  return Number(cupons.get(codigo) || 0);
 }
 
 function restaurarCarrinho() {
@@ -299,7 +288,8 @@ function restaurarCarrinho() {
     const salvo = JSON.parse(localStorage.getItem(chave) || '{}');
     cupom = percentual(salvo.cupom) ? salvo.cupom : '';
     for (const [id, quantidade] of Object.entries(salvo.itens || {})) {
-      const limite = ids.get(id)?.estoque || 0;
+      if (carrinho.size >= MAX_ITENS) break;
+      const limite = Math.min(ids.get(id)?.estoque || 0, MAX_QUANTIDADE);
       if (!Number.isSafeInteger(quantidade) || quantidade < 1) continue;
       if (quantidade > limite) ajustes = 'Atualizamos seu carrinho conforme o estoque disponível.';
       if (limite) carrinho.set(id, Math.min(limite, quantidade));
@@ -329,7 +319,7 @@ function atualizarTotais() {
   const quantidade = linhas.reduce((soma, linha) => soma + linha.quantidade, 0);
   const valor = moeda(total);
   $('contador').textContent = quantidade;
-  $('barra-carrinho').hidden = !quantidade;
+  $('barra-carrinho').hidden = !quantidade || !aberta();
   $('barra-itens').textContent = quantidade + (quantidade === 1 ? ' item' : ' itens');
   $('barra-total').textContent = valor;
   $('subtotal').textContent = moeda(subtotal);
@@ -343,16 +333,17 @@ function atualizarTotais() {
 }
 
 function atualizarPagamento(total = resumo().total) {
+  const recebimento = $('retirada');
+  selecionarDisponiveis(recebimento, [loja.RETIRADA_ATIVA, loja.ENTREGA_ATIVA]);
   const entrega = $('retirada').value === 'Combinar entrega';
-  const possuiPix = Boolean(chavePix);
-  $('opcao-pix').hidden = !possuiPix;
-  $('opcao-pix').disabled = !possuiPix || entrega || total <= 0;
-  $('opcao-retirada').disabled = entrega;
+  const possuiPix = loja.PIX_ATIVO && Boolean(loja.PIX_CHAVE.trim() && loja.PIX_NOME.trim() && loja.PIX_CIDADE.trim());
   const pagamento = $('pagamento');
-  if (pagamento.selectedOptions[0]?.disabled) pagamento.selectedIndex = 0;
+  selecionarDisponiveis(pagamento, [loja.CARTAO_ATIVO, possuiPix && !entrega && total > 0, loja.PAGAR_RETIRADA && !entrega]);
   const pix = pagamento.value === 'Pix';
+  const pronto = Boolean(recebimento.value && pagamento.value);
+  $('finalizar').disabled = enviando || !aberta() || !pronto;
   $('finalizar').textContent = pix ? 'Finalizar com Pix' : 'Finalizar pelo WhatsApp';
-  $('pagamento-aviso').textContent = pix
+  $('pagamento-aviso').textContent = !pronto ? 'Não há uma combinação de recebimento e pagamento disponível.' : pix
     ? 'A loja confirma o pedido quando recebe e confere o comprovante.'
     : entrega
       ? 'A loja confirma estoque e frete pelo WhatsApp antes do pagamento.' +
@@ -363,6 +354,19 @@ function atualizarPagamento(total = resumo().total) {
   if (entrega && pagamento.value === 'Cartão de crédito') {
     $('pagamento-aviso').textContent += ' Você recebe o link para pagar com cartão pelo WhatsApp.';
   }
+  const horario = $('horario-carrinho');
+  horario.textContent = loja.HORARIO_RETIRADA ? 'Horário de retirada: ' + loja.HORARIO_RETIRADA : '';
+  horario.hidden = entrega || !recebimento.value || !horario.textContent;
+  const frete = $('frete-aviso');
+  const minimo = Math.round(loja.FRETE_MINIMO * 100);
+  frete.hidden = !(loja.ENTREGA_ATIVA && loja.FRETE_GRATIS && minimo > 0);
+  frete.textContent = total < minimo ? `Faltam ${moeda(minimo - total)} para frete grátis.` : 'Seu pedido tem frete grátis na entrega combinada.';
+}
+
+function selecionarDisponiveis(select, disponibilidade) {
+  const opcoes = [...select.options];
+  opcoes.forEach((opcao, indice) => { opcao.hidden = opcao.disabled = !disponibilidade[indice]; });
+  if (!disponibilidade[select.selectedIndex]) select.selectedIndex = disponibilidade.indexOf(true);
 }
 
 function montarCarrinho() {
@@ -371,7 +375,7 @@ function montarCarrinho() {
     const id = escapar(produto.id);
     const nome = escapar(produto.nomeCompleto);
     return `<div class="item"><strong>${nome}</strong><div>${moeda(produto.preco)} por unidade</div>
-      <div class="item-acoes"><input type="number" min="1" max="${produto.estoque}" value="${quantidade}" data-quantidade="${id}" aria-label="Quantidade de ${nome}">
+      <div class="item-acoes"><input type="number" min="1" max="${Math.min(produto.estoque, MAX_QUANTIDADE)}" value="${quantidade}" data-quantidade="${id}" aria-label="Quantidade de ${nome}">
       <button type="button" data-remover="${id}" aria-label="Remover ${nome}">Remover</button></div></div>`;
   }).join('') : '<p>Seu carrinho está vazio.</p>';
   $('pedido').hidden = !linhas.length;
@@ -412,14 +416,17 @@ async function registrar(formulario, dados) {
 
 function finalizar(evento) {
   evento.preventDefault();
-  if (!carrinho.size || enviando) return;
+  if (!carrinho.size || enviando || !aberta() || !$('pedido').reportValidity()) return;
+  if (relogioLoja !== diaLoja()) atualizarFaixas();
+  atualizarPagamento();
+  if ($('finalizar').disabled) return;
   const nome = $('nome').value.trim();
   if (!nome) {
     $('nome').setCustomValidity('Digite seu nome.');
     $('nome').reportValidity();
     return;
   }
-  if (!numeroWhatsApp()) {
+  if (!numeroWhatsApp(loja)) {
     $('carrinho-aviso').textContent = 'O WhatsApp da loja ainda precisa ser configurado.';
     return;
   }
@@ -428,18 +435,33 @@ function finalizar(evento) {
     quantidade + ' × ' + produto.nomeCompleto + ' — ' + moeda(produto.preco * quantidade)).join('\n');
   const retirada = $('retirada').value;
   const pagamento = $('pagamento').value;
+  const telefone = telefoneCliente($('whatsapp-cliente').value);
+  if (!telefone) {
+    $('whatsapp-cliente').setCustomValidity('Informe um WhatsApp válido com DDD.');
+    $('whatsapp-cliente').reportValidity();
+    return;
+  }
   const observacao = $('observacao').value.trim();
   const dados = { itens, total: moeda(total), retirada, pagamento, nome: nome.split(/\s+/)[0] };
+  const pedido = { itens: linhas.map(({ produto, quantidade }) => ({
+    id: produto.id, nome: produto.nomeCompleto, quantidade, preco: produto.preco / 100
+  })), total: total / 100, retirada, pagamento, nome, whatsapp: telefone, cupom };
+  const assinatura = JSON.stringify(pedido);
+  if (tentativaPedido?.assinatura !== assinatura) tentativaPedido = { assinatura };
+  const tentativa = tentativaPedido;
+  const freteGratis = retirada === 'Combinar entrega' && loja.FRETE_GRATIS && loja.FRETE_MINIMO > 0 && total >= Math.round(loja.FRETE_MINIMO * 100);
   const mensagem = ['Olá, Paula! Quero confirmar este pedido:', '', itens, '',
     'Subtotal: ' + moeda(subtotal), desconto ? 'Cupom ' + cupom + ': − ' + moeda(desconto) : '',
     'Total dos produtos: ' + dados.total, 'Recebimento: ' + retirada, 'Pagamento: ' + pagamento,
-    'Nome: ' + nome, observacao ? 'Observação: ' + observacao : ''].filter((linha, i) => linha || i === 1 || i === 3).join('\n');
+    freteGratis ? 'Frete grátis na entrega combinada' : '', 'Nome: ' + nome,
+    'WhatsApp: ' + mascaraWhatsApp(telefone.slice(2)), observacao ? 'Observação: ' + observacao : ''].filter((linha, i) => linha || i === 1 || i === 3).join('\n');
   if (pagamento === 'Pix') {
     if ($('opcao-pix').disabled) return;
     try {
       const sorteio = crypto.getRandomValues(new Uint8Array(10));
-      const txid = 'PL' + Array.from(sorteio, byte => byte.toString(16).padStart(2, '0')).join('').toUpperCase();
-      const codigo = gerarCodigoPix({ chave: chavePix, nome: CONFIG.PIX_NOME, cidade: CONFIG.PIX_CIDADE, total, txid });
+      tentativa.txid ??= 'PL' + Array.from(sorteio, byte => byte.toString(16).padStart(2, '0')).join('').toUpperCase();
+      const txid = tentativa.txid;
+      const codigo = gerarCodigoPix({ chave: loja.PIX_CHAVE.trim(), nome: loja.PIX_NOME, cidade: loja.PIX_CIDADE, total, txid });
       $('pix-qr').src = imagemPix(codigo);
       $('pix-total').textContent = dados.total;
       $('pix-codigo').value = codigo;
@@ -447,7 +469,9 @@ function finalizar(evento) {
       $('pix-copia-aviso').textContent = '';
       $('pix-aviso').textContent = '';
       ajustarQrPix();
-      pedidoPix = { dados, mensagem: mensagem + '\nIdentificador Pix: ' + txid + '\nVou anexar o comprovante aqui.' };
+      pedido.pix_txid = txid;
+      pedidoPix = { dados, pedido, tentativa, mensagem: mensagem + '\nIdentificador Pix: ' + txid + '\nVou anexar o comprovante aqui.' };
+      registrarCheckout(pedido, tentativa);
       $('carrinho-conteudo').hidden = true;
       $('carrinho-titulo').hidden = true;
       $('pix-titulo').hidden = false;
@@ -460,27 +484,40 @@ function finalizar(evento) {
     }
     return;
   }
-  enviarPedido(dados, mensagem);
+  enviarPedido(dados, mensagem, pedido, tentativa);
 }
 
-async function enviarPedido(dados, mensagem) {
+function registrarCheckout(pedido, tentativa) {
+  tentativa.envio ??= conectarFirebase().then(banco => banco.registrarPedido(pedido, tentativa))
+    .then(() => true, () => {
+      tentativa.envio = null;
+      return false;
+    });
+  return tentativa.envio;
+}
+
+async function enviarPedido(dados, mensagem, pedido, tentativa) {
   if (enviando) return;
   enviando = true;
   $('finalizar').disabled = true;
   $('pix-enviar').disabled = true;
   const aviso = $(dados.pagamento === 'Pix' ? 'pix-aviso' : 'carrinho-aviso');
+  let prazo;
   try {
+    const destino = whatsappLoja(mensagem);
     const formulario = formularioPedido();
-    if (formulario) {
-      aviso.textContent = 'Preparando pedido para o WhatsApp…';
-      await registrar(formulario, dados);
-    }
+    aviso.textContent = 'Preparando pedido para o WhatsApp…';
+    await Promise.race([
+      Promise.all([registrarCheckout(pedido, tentativa), formulario && registrar(formulario, dados)]),
+      new Promise(resolve => { prazo = setTimeout(resolve, 2200); })
+    ]);
     contar('finalizar-pedido');
     // Navegar na própria aba evita bloqueio de pop-up depois do envio assíncrono.
-    location.assign(whatsapp(mensagem));
+    location.assign(destino);
   } finally {
+    clearTimeout(prazo);
     enviando = false;
-    $('finalizar').disabled = false;
+    atualizarPagamento();
     $('pix-enviar').disabled = false;
     aviso.textContent = '';
   }
@@ -531,6 +568,7 @@ function voltarAoCarrinho() {
 }
 
 function abrirCarrinho() {
+  if (!aberta() || $('carrinho').open) return;
   if ($('aviso-adicao').contains(document.activeElement)) {
     (origemAviso?.isConnected ? origemAviso : $('abrir-carrinho')).focus({ preventScroll: true });
   }
@@ -611,7 +649,7 @@ $('itens').addEventListener('change', evento => {
   const produto = ids.get(campo.dataset.quantidade);
   if (!produto) return;
   const valor = campo.valueAsNumber;
-  const quantidade = Number.isInteger(valor) ? Math.max(1, Math.min(valor, produto.estoque)) : carrinho.get(produto.id);
+  const quantidade = Number.isInteger(valor) ? Math.max(1, Math.min(valor, produto.estoque, MAX_QUANTIDADE)) : carrinho.get(produto.id);
   carrinho.set(produto.id, quantidade);
   campo.value = quantidade;
   salvarCarrinho();
@@ -635,47 +673,126 @@ $('cupom').addEventListener('keydown', evento => {
   }
 });
 $('nome').addEventListener('input', () => $('nome').setCustomValidity(''));
+$('whatsapp-cliente').addEventListener('input', evento => {
+  const campo = evento.currentTarget;
+  const digitado = campo.value;
+  const digitos = digitado.replace(/\D/g, '');
+  const formatado = mascaraWhatsApp(digitos.length > 11 && digitos.startsWith('55') ? digitos.slice(2) : digitos);
+  campo.setCustomValidity('');
+  if (digitado !== formatado) {
+    const antes = digitado.slice(0, campo.selectionStart).replace(/\D/g, '').length;
+    campo.value = formatado;
+    if (antes < digitos.length) {
+      let posicao = 0, vistos = 0;
+      while (posicao < formatado.length && vistos < antes) if (/\d/.test(formatado[posicao++])) vistos++;
+      campo.setSelectionRange(posicao, posicao);
+    }
+  }
+});
 $('retirada').addEventListener('change', () => atualizarPagamento());
 $('pagamento').addEventListener('change', () => atualizarPagamento());
 $('pedido').addEventListener('submit', finalizar);
 telaPixMovel.addEventListener('change', ajustarQrPix);
 $('pix-copiar').addEventListener('click', copiarPix);
 $('pix-enviar').addEventListener('click', () => {
-  if (pedidoPix) enviarPedido(pedidoPix.dados, pedidoPix.mensagem);
+  if (pedidoPix) enviarPedido(pedidoPix.dados, pedidoPix.mensagem, pedidoPix.pedido, pedidoPix.tentativa);
 });
 $('pix-voltar').addEventListener('click', () => {
   voltarAoCarrinho();
+  aplicarAtualizacaoPendente();
   $('finalizar').focus();
 });
 $('carrinho').addEventListener('close', () => {
   voltarAoCarrinho();
+  aplicarAtualizacaoPendente();
   if (document.activeElement === document.body) $('abrir-carrinho').focus({ preventScroll: true });
 });
 montarCarrinho();
 iniciarEstatisticas();
-iniciarNatal();
+atualizarFaixas();
+$('produto-dialog').addEventListener('close', aplicarAtualizacaoPendente);
 
-carregarCatalogo().then(dados => {
-  produtos = CONFIG.NATAL ? dados : dados.filter(produto => produto.categoria !== categoriaKitNatal);
+function aplicarAtualizacaoPendente() {
+  if (!catalogoPendente || pedidoPix || $('produto-dialog').open) return;
+  const { dados, config } = catalogoPendente;
+  catalogoPendente = null;
+  aplicarVitrine(dados, config);
+}
+
+function aplicarVitrine(dados, config) {
+  const primeiraVez = !catalogoAtual;
+  const lojaMudou = JSON.stringify(loja) !== JSON.stringify(config);
+  const fonteMudou = comparacaoCatalogo(dados) !== comparacaoCatalogo(catalogoAtual || []);
+  loja = config;
+  configurarContatos({ ...CONFIG, ...loja });
+  atualizarFaixas();
+  if (!dados || (!primeiraVez && !lojaMudou && !fonteMudou)) return;
+  catalogoAtual = dados;
+  produtos = loja.KITS_NATAL ? dados : dados.filter(produto => produto.categoria !== categoriaKitNatal);
   const disponiveis = new Set(produtos.map(produto => produto.categoria));
   const nomes = [...categorias.filter(categoria => disponiveis.has(categoria)),
     ...Array.from(disponiveis).filter(categoria => !categorias.includes(categoria))];
   const opcoes = nomes.map(escapar);
   $('categorias').innerHTML = opcoes.map(nome =>
     `<button type="button" data-categoria="${nome}" aria-controls="produtos" aria-pressed="false">${nome}</button>`).join('');
-  $('categoria').insertAdjacentHTML('beforeend', opcoes.map(nome => `<option>${nome}</option>`).join(''));
+  const categoriaAnterior = $('categoria').value;
+  $('categoria').innerHTML = '<option value="">Todas</option>' + opcoes.map(nome => `<option>${nome}</option>`).join('');
+  $('categoria').value = disponiveis.has(categoriaAnterior) ? categoriaAnterior : '';
+  ids.clear();
   produtos.forEach(produto => ids.set(produto.id, produto));
-  restaurarCarrinho();
-  if (!cupom && percentual(cupomNatal)) cupom = cupomNatal;
-  $('cupom').value = cupom;
+  if (primeiraVez) {
+    restaurarCarrinho();
+    const natal = campanhasAtivas(loja).find(({ chave }) => chave === 'NATAL');
+    if (!cupom && natal && percentual(natal.codigo)) cupom = natal.codigo;
+    $('cupom').value = cupom;
+  } else {
+    for (const [id, quantidade] of carrinho) {
+      const limite = Math.min(quantidade, ids.get(id)?.estoque || 0);
+      if (limite === quantidade) continue;
+      ajustes = 'Atualizamos seu carrinho conforme o estoque disponível.';
+      if (limite) carrinho.set(id, limite);
+      else carrinho.delete(id);
+    }
+  }
+  if (!aberta() && $('carrinho').open) $('carrinho').close();
+  if ($('carrinho').open) $('carrinho-aviso').textContent = ajustes;
+  ['busca', 'categoria', 'ordem'].forEach(id => { $(id).disabled = false; });
   salvarCarrinho();
   montarCarrinho();
   montarDestaques();
   montarCatalogo();
-}).catch(() => {
+}
+
+function comparacaoCatalogo(dados) {
+  return JSON.stringify(dados?.map(p => [p.id, p.nome, p.marca, p.categoria, p.estoque, p.preco, p.precoAntigo,
+    p.descricao, p.modo_de_uso, p.destaque, p.ordem_destaque, p.itens_kit, p.foto_url, Boolean(p.foto_firestore)]));
+}
+
+const catalogoLocal = carregarCatalogo().then(dados => aplicarVitrine(dados, loja)).catch(() => {
   $('resultado').textContent = 'O catálogo está indisponível no momento.';
   mostrarMensagemDestaques('Os destaques estarão disponíveis quando o catálogo carregar.');
   ['busca', 'categoria', 'ordem'].forEach(id => { $(id).disabled = true; });
   $('categorias').querySelectorAll('button').forEach(botao => { botao.disabled = true; });
 });
+
+Promise.all([catalogoLocal, configuracaoRemota(), conectarFirebase().then(banco => banco.lerProdutos()).catch(() => [])])
+  .then(([, config, linhas]) => {
+    let dados = catalogoAtual;
+    if (linhas.length) {
+      try {
+        dados = normalizarCatalogo(linhas.sort((a, b) => (a.ordem_catalogo ?? Infinity) - (b.ordem_catalogo ?? Infinity)));
+      } catch {
+        // Dados incompletos no Firestore: mantém o catálogo anterior.
+      }
+    }
+    catalogoPendente = { dados, config: ajustesLoja(config) };
+    aplicarAtualizacaoPendente();
+  });
+
+setInterval(() => {
+  if (relogioLoja === diaLoja() || pedidoPix) return;
+  atualizarFaixas();
+  if (catalogoAtual) montarDestaques();
+  atualizarTotais();
+}, 60_000);
 

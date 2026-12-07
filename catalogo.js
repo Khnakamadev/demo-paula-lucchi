@@ -63,16 +63,28 @@ function centavos(valor) {
   return /^\d+(\.\d{1,2})?$/.test(texto) ? Math.round(Number(texto) * 100) : NaN;
 }
 
-async function carregarCatalogo() {
-  const remoto = CONFIG.PRODUTOS_CSV_URL.trim();
+async function lerCatalogoLocal(somenteJson = false) {
+  const remoto = !somenteJson && CONFIG.PRODUTOS_CSV_URL.trim();
   const origem = remoto ? urlWeb(remoto) : 'produtos.json';
   if (!origem) throw new Error('Endereço do catálogo inválido.');
-  const resposta = await fetch(origem + (origem.indexOf('?') < 0 ? '?v=202612071737' : '&v=202612071737'), { cache: 'no-cache' });
+  const resposta = await fetch(origem + (origem.indexOf('?') < 0 ? '?v=202612071912' : '&v=202612071912'), { cache: 'no-cache' });
   if (!resposta.ok) throw new Error('Catálogo indisponível.');
-  const dados = remoto ? lerCSV(await resposta.text()) : await resposta.json();
+  return remoto ? lerCSV(await resposta.text()) : await resposta.json();
+}
+
+async function carregarCatalogo() {
+  try {
+    return normalizarCatalogo(await lerCatalogoLocal());
+  } catch (erro) {
+    if (!CONFIG.PRODUTOS_CSV_URL.trim()) throw erro;
+    return normalizarCatalogo(await lerCatalogoLocal(true));
+  }
+}
+
+function normalizarCatalogo(dados) {
   const ids = new Set();
   const nomesCategorias = new Map(categorias.map(nome => [normalizar(nome), nome]));
-  return dados.map(linha => {
+  return dados.filter(linha => !linha.excluido && linha.ativo !== false).map(linha => {
     const id = String(linha.id ?? '').trim();
     const nomeOriginal = String(linha.nome ?? '').trim();
     const sufixoMarca = /\s+—\s+(L[’']Oréal Professionnel|Sebastian Professional|Wella Professionals)$/i;
@@ -93,7 +105,7 @@ async function carregarCatalogo() {
     const itens = Array.isArray(linha.itens_kit) ? linha.itens_kit : String(linha.itens_kit ?? '').split(/[,;|]/);
     return { ...linha, id, nome, nomeCompleto, marca, categoria, preco, estoque, precoAntigo: centavos(linha.preco_antigo),
       itens_kit: itens.map(item => String(item).trim()).filter(Boolean),
-      destaque: normalizar(linha.destaque) === 'sim',
+      destaque: linha.destaque === true || normalizar(linha.destaque) === 'sim',
       ordem_destaque: Number.isSafeInteger(ordem) && ordem > 0 ? ordem : Infinity };
   });
 }
@@ -114,7 +126,7 @@ function ilustracao(categoria, fundo = true) {
     <g fill="${acento}" stroke="${escuro}" stroke-width="1" stroke-linejoin="round">${tampa}</g><rect x="122" y="${alturaRotulo}" width="76" height="63" rx="2" fill="${branco}" stroke="${acento}" stroke-width=".7"/>
     <text x="160" y="${alturaRotulo + 25}" text-anchor="middle" font-family="Georgia" font-size="10" fill="${escuro}">Paula Lucchi</text>
     <path d="M140 ${alturaRotulo + 33}h40" stroke="${acento}" stroke-width=".8"/>
-    <text x="160" y="${alturaRotulo + 48}" text-anchor="middle" font-family="sans-serif" font-size="7" letter-spacing="1" fill="${escuro}">${categoria.toUpperCase()}</text>`;
+    <text x="160" y="${alturaRotulo + 48}" text-anchor="middle" font-family="sans-serif" font-size="7" letter-spacing="1" fill="${escuro}">${escapar(categoria.toUpperCase())}</text>`;
   const produto = ['Kits', categoriaKitNatal].includes(categoria) ? `<g transform="translate(-30 0) rotate(-7 160 240)">${embalagem}</g><g transform="translate(105 66) scale(.74)">${embalagem}</g>` : embalagem;
   const cenario = fundo ? `<rect width="320" height="300" fill="${papel}"/>
     <path d="M55 246v-93a105 105 0 0 1 210 0v93M40 246h240" fill="none" stroke="${acento}" stroke-width=".8"/>` : '';
@@ -123,33 +135,31 @@ function ilustracao(categoria, fundo = true) {
     ${cenario}${produto}</svg>`);
 }
 
-function numeroWhatsApp() {
-  const numero = String(CONFIG.WHATSAPP);
+function numeroWhatsApp(config = CONFIG) {
+  const numero = String(config.WHATSAPP);
   return /^55\d{10,11}$/.test(numero) && numero !== '5500000000000' ? numero : '';
 }
 
-function whatsapp(mensagem = '') {
-  const numero = numeroWhatsApp();
+function whatsapp(mensagem = '', config = CONFIG) {
+  const numero = numeroWhatsApp(config);
   return numero ? 'https://wa.me/' + numero + (mensagem ? '?text=' + encodeURIComponent(mensagem) : '') : '';
 }
 
-function configurarContatos() {
+function configurarContatos(config = CONFIG) {
   document.querySelectorAll('[data-info]').forEach(elemento => {
-    const valor = CONFIG[elemento.dataset.info];
-    if (valor) {
-      elemento.textContent = valor;
-      elemento.hidden = false;
-    }
+    elemento.dataset.infoOriginal ??= elemento.textContent;
+    elemento.textContent = config[elemento.dataset.info] || elemento.dataset.infoOriginal;
+    elemento.hidden = !elemento.textContent;
   });
-  const contatos = { whatsapp: whatsapp(), instagram: urlWeb(CONFIG.INSTAGRAM),
-    email: CONFIG.EMAIL ? 'mailto:' + CONFIG.EMAIL : '' };
+  const contatos = { whatsapp: whatsapp('', config), instagram: urlWeb(config.INSTAGRAM),
+    email: config.EMAIL ? 'mailto:' + config.EMAIL : '' };
   Object.entries(contatos).forEach(([tipo, url]) => {
-    if (!url) return;
     document.querySelectorAll('[data-' + tipo + ']').forEach(link => {
-      link.href = url;
-      link.hidden = false;
+      if (url) link.href = url;
+      else link.removeAttribute('href');
+      link.hidden = !url;
     });
-    document.querySelectorAll('[data-' + tipo + '-pendente]').forEach(item => { item.hidden = true; });
+    document.querySelectorAll('[data-' + tipo + '-pendente]').forEach(item => { item.hidden = Boolean(url); });
   });
 }
 
