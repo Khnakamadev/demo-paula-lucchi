@@ -6,13 +6,13 @@
   <meta name="description" content="Shampoos, máscaras, finalizadores e kits para cuidar do cabelo em casa.">
   <title>Paula Lucchi | Cuidado capilar</title>
   <link rel="icon" href="data:,">
-  <script src="tema.js?v=202612052339"></script>
-  <link rel="stylesheet" href="estilo.css?v=202612052339">
-  <script defer src="config.js?v=202612052339"></script>
-  <script defer src="catalogo.js?v=202612052339"></script>
-  <script defer src="qrcode.js?v=202612052339"></script>
-  <script defer src="pix.js?v=202612052339"></script>
-  <script defer src="loja.js?v=202612052339"></script>
+  <script src="tema.js?v=202612071358"></script>
+  <link rel="stylesheet" href="estilo.css?v=202612071358">
+  <script defer src="config.js?v=202612071358"></script>
+  <script defer src="catalogo.js?v=202612071358"></script>
+  <script defer src="qrcode.js?v=202612071358"></script>
+  <script defer src="pix.js?v=202612071358"></script>
+  <script defer src="loja.js?v=202612071358"></script>
 </head>
 <body>
 <a class="skip" href="#catalogo">Ir ao catálogo</a>
@@ -29,8 +29,8 @@
 <main>
   <section class="container hero">
     <picture class="hero-foto">
-      <source media="(max-width: 649px)" srcset="capa/capa-celular.jpg?v=202612052339" width="960" height="1200">
-      <img src="capa/capa.jpg?v=202612052339" width="1664" height="936" alt="" fetchpriority="high">
+      <source media="(max-width: 649px)" srcset="capa/capa-celular.jpg?v=202612071358" width="960" height="1200">
+      <img src="capa/capa.jpg?v=202612071358" width="1664" height="936" alt="" fetchpriority="high">
     </picture>
     <div class="hero-texto">
       <p class="rotulo">O salão, em casa</p>
@@ -42,9 +42,17 @@
 
   <nav class="container categorias" id="categorias" aria-label="Categorias" tabindex="-1"></nav>
 
-  <section class="container bloco" id="secao-destaques" aria-labelledby="destaques-titulo">
-    <div class="cabecalho"><h2 id="destaques-titulo">Destaques</h2><a href="#catalogo">Ver catálogo ↗</a></div>
-    <div class="grade" id="destaques"></div>
+  <section class="bloco vitrine" id="secao-destaques" aria-labelledby="destaques-titulo">
+    <div class="container vitrine-cabecalho">
+      <div>
+        <h2 id="destaques-titulo">Os queridinhos do salão</h2>
+        <p>Escolhidos a dedo pela Paula</p>
+      </div>
+      <a href="#catalogo">Ver catálogo <span aria-hidden="true">↗</span></a>
+    </div>
+    <ul class="container vitrine-lista" id="destaques" role="list" aria-label="Produtos em destaque" hidden></ul>
+    <div class="vitrine-pontos" id="destaques-pontos" role="group" aria-label="Navegar pelos destaques" hidden></div>
+    <p class="container" id="destaques-mensagem" role="status" hidden></p>
   </section>
   <section class="container bloco" id="catalogo" aria-labelledby="catalogo-titulo">
     <div class="cabecalho filtros">
@@ -64,13 +72,6 @@
       <h2>Do salão para sua casa</h2>
       <p>A Paula Lucchi nasceu no salão e agora também está online. Aqui você encontra produtos para lavar, tratar e finalizar o cabelo em casa.</p>
       <a data-whatsapp class="botao" hidden>Peça ajuda pelo WhatsApp</a>
-    </div>
-  </section>
-  <section class="container bloco" aria-labelledby="depoimentos">
-    <h2 id="depoimentos">Depoimentos <small>Exemplos ilustrativos</small></h2>
-    <div class="depoimentos">
-      <blockquote>“Encontrei um jeito simples de encaixar a hidratação na minha rotina.”</blockquote>
-      <blockquote>“Gostei de poder separar os produtos e combinar a retirada pelo WhatsApp.”</blockquote>
     </div>
   </section>
 </main>

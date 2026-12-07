@@ -11,7 +11,7 @@
     "ordem_destaque": null,
     "descricao": "Desembaraça os fios danificados e ajuda a deixar o comprimento mais macio e alinhado.",
     "modo_de_uso": "Após o shampoo, distribua pelo comprimento e pelas pontas úmidas. Enxágue bem.",
-    "foto_url": "fotos/absolut-cond-750ml.jpg?v=202612052339"
+    "foto_url": "fotos/absolut-cond-750ml.jpg?v=202612071358"
   },
   {
     "id": "absolut-oleo-90ml",
@@ -25,7 +25,7 @@
     "ordem_destaque": null,
     "descricao": "Óleo reparador sem enxágue para cabelos danificados. Facilita o desembaraço e dá brilho e maciez às pontas.",
     "modo_de_uso": "Espalhe uma pequena quantidade pelo comprimento e pelas pontas úmidas após lavar. Modele como de costume, sem enxaguar.",
-    "foto_url": "fotos/absolut-oleo-90ml.jpg?v=202612052339"
+    "foto_url": "fotos/absolut-oleo-90ml.jpg?v=202612071358"
   },
   {
     "id": "dark-mascara-150ml",
@@ -39,7 +39,7 @@
     "ordem_destaque": null,
     "descricao": "Tratamento com óleos para devolver maciez e brilho aos fios, preservando o movimento.",
     "modo_de_uso": "Nos fios lavados e molhados, aplique do comprimento às pontas. Deixe agir de 2 a 5 minutos e enxágue.",
-    "foto_url": "fotos/dark-mascara-150ml.jpg?v=202612052339"
+    "foto_url": "fotos/dark-mascara-150ml.jpg?v=202612071358"
   },
   {
     "id": "pro-shampoo-750ml",
@@ -53,7 +53,7 @@
     "ordem_destaque": null,
     "descricao": "Limpa cabelos longos com pontas finas e ajuda a deixar o comprimento mais forte e brilhante.",
     "modo_de_uso": "Massageie no couro cabeludo molhado até espumar e enxágue bem.",
-    "foto_url": "fotos/pro-shampoo-750ml.jpg?v=202612052339"
+    "foto_url": "fotos/pro-shampoo-750ml.jpg?v=202612071358"
   },
   {
     "id": "dark-oleo-95ml",
@@ -67,7 +67,7 @@
     "ordem_destaque": null,
     "descricao": "Óleo finalizador leve que ajuda a controlar o frizz e deixa o comprimento macio e brilhante.",
     "modo_de_uso": "Espalhe 1 a 2 doses no comprimento e nas pontas dos fios úmidos ou secos. Modele como de costume.",
-    "foto_url": "fotos/dark-oleo-95ml.jpg?v=202612052339"
+    "foto_url": "fotos/dark-oleo-95ml.jpg?v=202612071358"
   },
   {
     "id": "pro-leavein-150ml",
@@ -81,7 +81,7 @@
     "ordem_destaque": 2,
     "descricao": "Creme renovador para cabelos longos com pontas finas. Ajuda a alinhar o comprimento e oferece proteção térmica.",
     "modo_de_uso": "Aplique uma pequena quantidade no comprimento e nas pontas do cabelo limpo e úmido. Finalize sem enxaguar.",
-    "foto_url": "fotos/pro-leavein-150ml.jpg?v=202612052339"
+    "foto_url": "fotos/pro-leavein-150ml.jpg?v=202612071358"
   },
   {
     "id": "vitamino-shampoo-300ml",
@@ -95,7 +95,7 @@
     "ordem_destaque": null,
     "descricao": "Limpa suavemente os cabelos coloridos e ajuda a preservar a vivacidade e o brilho da cor.",
     "modo_de_uso": "Distribua nos fios molhados, massageie até espumar e enxágue bem.",
-    "foto_url": "fotos/vitamino-shampoo-300ml.jpg?v=202612052339"
+    "foto_url": "fotos/vitamino-shampoo-300ml.jpg?v=202612071358"
   },
   {
     "id": "absolut-shampoo-750ml",
@@ -109,7 +109,7 @@
     "ordem_destaque": null,
     "descricao": "Limpeza suave para cabelos danificados, com cuidado que deixa o comprimento mais macio e brilhante.",
     "modo_de_uso": "Aplique sobre o cabelo molhado, massageie até espumar e enxágue bem.",
-    "foto_url": "fotos/absolut-shampoo-750ml.jpg?v=202612052339"
+    "foto_url": "fotos/absolut-shampoo-750ml.jpg?v=202612071358"
   },
   {
     "id": "absolut-shampoo-300ml",
@@ -123,7 +123,7 @@
     "ordem_destaque": null,
     "descricao": "Limpeza suave para cabelos danificados, com cuidado que deixa o comprimento mais macio e brilhante.",
     "modo_de_uso": "Aplique sobre o cabelo molhado, massageie até espumar e enxágue bem.",
-    "foto_url": "fotos/absolut-shampoo-300ml.jpg?v=202612052339"
+    "foto_url": "fotos/absolut-shampoo-300ml.jpg?v=202612071358"
   },
   {
     "id": "silver-shampoo-300ml",
@@ -137,7 +137,7 @@
     "ordem_destaque": null,
     "descricao": "Shampoo de pigmento violeta que ajuda a neutralizar tons amarelados em cabelos grisalhos, brancos ou loiros muito claros.",
     "modo_de_uso": "Após o teste de alergia indicado no rótulo, espalhe nos fios úmidos, faça espuma e enxágue completamente. Lave as mãos após o uso.",
-    "foto_url": "fotos/silver-shampoo-300ml.jpg?v=202612052339"
+    "foto_url": "fotos/silver-shampoo-300ml.jpg?v=202612071358"
   },
   {
     "id": "pro-cond-750ml",
@@ -151,7 +151,7 @@
     "ordem_destaque": null,
     "descricao": "Desembaraça cabelos longos com pontas finas e ajuda a conservar a maciez e o brilho do comprimento.",
     "modo_de_uso": "Após o shampoo, aplique no comprimento e nas pontas úmidas. Enxágue bem.",
-    "foto_url": "fotos/pro-cond-750ml.jpg?v=202612052339"
+    "foto_url": "fotos/pro-cond-750ml.jpg?v=202612071358"
   },
   {
     "id": "pro-cond-200ml",
@@ -165,7 +165,7 @@
     "ordem_destaque": null,
     "descricao": "Desembaraça cabelos longos com pontas finas e ajuda a conservar a maciez e o brilho do comprimento.",
     "modo_de_uso": "Após o shampoo, aplique no comprimento e nas pontas úmidas. Enxágue bem.",
-    "foto_url": "fotos/pro-cond-200ml.jpg?v=202612052339"
+    "foto_url": "fotos/pro-cond-200ml.jpg?v=202612071358"
   },
   {
     "id": "dark-cond-250ml",
@@ -179,7 +179,7 @@
     "ordem_destaque": null,
     "descricao": "Condicionador leve para diferentes tipos de cabelo. Facilita o desembaraço e deixa os fios sedosos e com movimento.",
     "modo_de_uso": "Depois de lavar, retire o excesso de água, aplique do meio às pontas e enxágue bem.",
-    "foto_url": "fotos/dark-cond-250ml.jpg?v=202612052339"
+    "foto_url": "fotos/dark-cond-250ml.jpg?v=202612071358"
   },
   {
     "id": "pro-shampoo-300ml",
@@ -193,7 +193,7 @@
     "ordem_destaque": null,
     "descricao": "Limpa cabelos longos com pontas finas e ajuda a deixar o comprimento mais forte e brilhante.",
     "modo_de_uso": "Massageie no couro cabeludo molhado até espumar e enxágue bem.",
-    "foto_url": "fotos/pro-shampoo-300ml.jpg?v=202612052339"
+    "foto_url": "fotos/pro-shampoo-300ml.jpg?v=202612071358"
   },
   {
     "id": "dark-mascara-500ml",
@@ -207,7 +207,7 @@
     "ordem_destaque": null,
     "descricao": "Tratamento com óleos para devolver maciez e brilho aos fios, preservando o movimento.",
     "modo_de_uso": "Nos fios lavados e molhados, aplique do comprimento às pontas. Deixe agir de 2 a 5 minutos e enxágue.",
-    "foto_url": "fotos/dark-mascara-500ml.jpg?v=202612052339"
+    "foto_url": "fotos/dark-mascara-500ml.jpg?v=202612071358"
   },
   {
     "id": "nutri-cond-200ml",
@@ -221,7 +221,7 @@
     "ordem_destaque": null,
     "descricao": "Condicionador com óleo de coco, indicado para cabelos secos e ásperos. Ajuda a desembaraçar e dar maciez às pontas.",
     "modo_de_uso": "Aplique nos fios limpos e úmidos, do comprimento às pontas. Enxágue bem.",
-    "foto_url": "fotos/nutri-cond-200ml.jpg?v=202612052339"
+    "foto_url": "fotos/nutri-cond-200ml.jpg?v=202612071358"
   },
   {
     "id": "nutri-shampoo-300ml",
@@ -235,7 +235,7 @@
     "ordem_destaque": null,
     "descricao": "Shampoo com óleo de coco para cabelos secos ou ressecados. Limpa com suavidade e ajuda a devolver a maciez.",
     "modo_de_uso": "Massageie no couro cabeludo molhado, faça espuma e enxágue bem.",
-    "foto_url": "fotos/nutri-shampoo-300ml.jpg?v=202612052339"
+    "foto_url": "fotos/nutri-shampoo-300ml.jpg?v=202612071358"
   },
   {
     "id": "reflections-light-30ml",
@@ -249,7 +249,7 @@
     "ordem_destaque": null,
     "descricao": "Óleo iluminador de textura leve, indicado para cabelos finos a normais. Realça o brilho e ajuda a alinhar as pontas.",
     "modo_de_uso": "Espalhe uma pequena quantidade no comprimento e nas pontas úmidas ou use nos fios secos para finalizar.",
-    "foto_url": "fotos/reflections-light-30ml.jpg?v=202612052339"
+    "foto_url": "fotos/reflections-light-30ml.jpg?v=202612071358"
   },
   {
     "id": "dark-shampoo-1l",
@@ -263,7 +263,7 @@
     "ordem_destaque": 3,
     "descricao": "Shampoo que limpa suavemente e deixa os fios macios, brilhantes e com movimento.",
     "modo_de_uso": "Massageie nos cabelos molhados, deixe espumar e enxágue. Repita se necessário.",
-    "foto_url": "fotos/dark-shampoo-1l.jpg?v=202612052339"
+    "foto_url": "fotos/dark-shampoo-1l.jpg?v=202612071358"
   },
   {
     "id": "dark-perfume-200ml",
@@ -277,7 +277,7 @@
     "ordem_destaque": null,
     "descricao": "Bruma perfumada para os fios, com acabamento leve e luminoso. Pode ser usada para renovar a fragrância entre lavagens.",
     "modo_de_uso": "Borrife a bruma no comprimento e nas pontas dos cabelos secos, evitando olhos e rosto.",
-    "foto_url": "fotos/dark-perfume-200ml.jpg?v=202612052339"
+    "foto_url": "fotos/dark-perfume-200ml.jpg?v=202612071358"
   },
   {
     "id": "dark-oleo-30ml",
@@ -291,7 +291,7 @@
     "ordem_destaque": null,
     "descricao": "Óleo finalizador leve que ajuda a controlar o frizz e deixa o comprimento macio e brilhante.",
     "modo_de_uso": "Espalhe 1 a 2 doses no comprimento e nas pontas dos fios úmidos ou secos. Modele como de costume.",
-    "foto_url": "fotos/dark-oleo-30ml.jpg?v=202612052339"
+    "foto_url": "fotos/dark-oleo-30ml.jpg?v=202612071358"
   },
   {
     "id": "dark-cond-1l",
@@ -305,7 +305,7 @@
     "ordem_destaque": 4,
     "descricao": "Condicionador leve para diferentes tipos de cabelo. Facilita o desembaraço e deixa os fios sedosos e com movimento.",
     "modo_de_uso": "Depois de lavar, retire o excesso de água, aplique do meio às pontas e enxágue bem.",
-    "foto_url": "fotos/dark-cond-1l.jpg?v=202612052339"
+    "foto_url": "fotos/dark-cond-1l.jpg?v=202612071358"
   },
   {
     "id": "dark-shampoo-250ml",
@@ -319,7 +319,7 @@
     "ordem_destaque": null,
     "descricao": "Shampoo que limpa suavemente e deixa os fios macios, brilhantes e com movimento.",
     "modo_de_uso": "Massageie nos cabelos molhados, deixe espumar e enxágue. Repita se necessário.",
-    "foto_url": "fotos/dark-shampoo-250ml.jpg?v=202612052339"
+    "foto_url": "fotos/dark-shampoo-250ml.jpg?v=202612071358"
   },
   {
     "id": "reflections-light-100ml",
@@ -333,7 +333,7 @@
     "ordem_destaque": null,
     "descricao": "Óleo iluminador de textura leve, indicado para cabelos finos a normais. Realça o brilho e ajuda a alinhar as pontas.",
     "modo_de_uso": "Espalhe uma pequena quantidade no comprimento e nas pontas úmidas ou use nos fios secos para finalizar.",
-    "foto_url": "fotos/reflections-light-100ml.jpg?v=202612052339"
+    "foto_url": "fotos/reflections-light-100ml.jpg?v=202612071358"
   },
   {
     "id": "reflections-30ml",
@@ -347,7 +347,7 @@
     "ordem_destaque": null,
     "descricao": "Óleo capilar de acabamento que dá brilho, suaviza o comprimento e ajuda a controlar o frizz.",
     "modo_de_uso": "Espalhe uma pequena quantidade no comprimento e nas pontas úmidas ou aplique nos fios secos para realçar o brilho.",
-    "foto_url": "fotos/reflections-30ml.jpg?v=202612052339"
+    "foto_url": "fotos/reflections-30ml.jpg?v=202612071358"
   },
   {
     "id": "reflections-100ml",
@@ -361,7 +361,7 @@
     "ordem_destaque": null,
     "descricao": "Óleo capilar de acabamento que dá brilho, suaviza o comprimento e ajuda a controlar o frizz.",
     "modo_de_uso": "Espalhe uma pequena quantidade no comprimento e nas pontas úmidas ou aplique nos fios secos para realçar o brilho.",
-    "foto_url": "fotos/reflections-100ml.jpg?v=202612052339"
+    "foto_url": "fotos/reflections-100ml.jpg?v=202612071358"
   },
   {
     "id": "vitamino-shampoo-750ml",
@@ -375,7 +375,7 @@
     "ordem_destaque": null,
     "descricao": "Limpa suavemente os cabelos coloridos e ajuda a preservar a vivacidade e o brilho da cor.",
     "modo_de_uso": "Distribua nos fios molhados, massageie até espumar e enxágue bem.",
-    "foto_url": "fotos/vitamino-shampoo-750ml.jpg?v=202612052339"
+    "foto_url": "fotos/vitamino-shampoo-750ml.jpg?v=202612071358"
   },
   {
     "id": "absolut-cond-200ml",
@@ -389,7 +389,7 @@
     "ordem_destaque": null,
     "descricao": "Desembaraça os fios danificados e ajuda a deixar o comprimento mais macio e alinhado.",
     "modo_de_uso": "Após o shampoo, distribua pelo comprimento e pelas pontas úmidas. Enxágue bem.",
-    "foto_url": "fotos/absolut-cond-200ml.jpg?v=202612052339"
+    "foto_url": "fotos/absolut-cond-200ml.jpg?v=202612071358"
   },
   {
     "id": "absolut-mascara-500g",
@@ -403,7 +403,7 @@
     "ordem_destaque": 1,
     "descricao": "Máscara cremosa para fios danificados. Ajuda a reduzir o aspecto áspero do comprimento e devolve maciez e brilho.",
     "modo_de_uso": "Após o shampoo, retire o excesso de água e aplique do meio às pontas. Deixe agir de 3 a 5 minutos e enxágue.",
-    "foto_url": "fotos/absolut-mascara-500g.jpg?v=202612052339"
+    "foto_url": "fotos/absolut-mascara-500g.jpg?v=202612071358"
   },
   {
     "id": "absolut-mascara-250g",
@@ -417,7 +417,7 @@
     "ordem_destaque": null,
     "descricao": "Máscara cremosa para fios danificados. Ajuda a reduzir o aspecto áspero do comprimento e devolve maciez e brilho.",
     "modo_de_uso": "Após o shampoo, retire o excesso de água e aplique do meio às pontas. Deixe agir de 3 a 5 minutos e enxágue.",
-    "foto_url": "fotos/absolut-mascara-250g.jpg?v=202612052339"
+    "foto_url": "fotos/absolut-mascara-250g.jpg?v=202612071358"
   },
   {
     "id": "keratin-mascara-250ml",
@@ -431,7 +431,7 @@
     "ordem_destaque": null,
     "descricao": "Máscara cremosa de tratamento que nutre os fios e ajuda a reduzir o frizz e a dar brilho.",
     "modo_de_uso": "Após o shampoo, distribua nos fios úmidos. Deixe agir por 5 minutos e enxágue bem.",
-    "foto_url": "fotos/keratin-mascara-250ml.jpg?v=202612052339"
+    "foto_url": "fotos/keratin-mascara-250ml.jpg?v=202612071358"
   },
   {
     "id": "keratin-mascara-500ml",
@@ -445,7 +445,7 @@
     "ordem_destaque": null,
     "descricao": "Máscara cremosa de tratamento que nutre os fios e ajuda a reduzir o frizz e a dar brilho.",
     "modo_de_uso": "Após o shampoo, distribua nos fios úmidos. Deixe agir por 5 minutos e enxágue bem.",
-    "foto_url": "fotos/keratin-mascara-500ml.jpg?v=202612052339"
+    "foto_url": "fotos/keratin-mascara-500ml.jpg?v=202612071358"
   },
   {
     "id": "keratin-shampoo-300ml",
@@ -459,7 +459,7 @@
     "ordem_destaque": null,
     "descricao": "Shampoo sem sulfatos que limpa suavemente e ajuda a deixar os fios mais macios, brilhantes e com menos frizz.",
     "modo_de_uso": "Massageie no couro cabeludo molhado, espalhe pelo comprimento e enxágue bem.",
-    "foto_url": "fotos/keratin-shampoo-300ml.jpg?v=202612052339"
+    "foto_url": "fotos/keratin-shampoo-300ml.jpg?v=202612071358"
   },
   {
     "id": "keratin-shampoo-500ml",
@@ -473,7 +473,7 @@
     "ordem_destaque": null,
     "descricao": "Shampoo sem sulfatos que limpa suavemente e ajuda a deixar os fios mais macios, brilhantes e com menos frizz.",
     "modo_de_uso": "Massageie no couro cabeludo molhado, espalhe pelo comprimento e enxágue bem.",
-    "foto_url": "fotos/keratin-shampoo-500ml.jpg?v=202612052339"
+    "foto_url": "fotos/keratin-shampoo-500ml.jpg?v=202612071358"
   },
   {
     "id": "keratin-smooth-transformer-200ml",
@@ -487,7 +487,7 @@
     "ordem_destaque": null,
     "descricao": "Tratamento cremoso ativado pelo calor que ajuda a alinhar os fios, controlar o frizz e facilitar a finalização.",
     "modo_de_uso": "Uma vez por semana, após o shampoo, aplique nos fios úmidos. Aguarde de 10 a 15 minutos, enxágue e seque com secador.",
-    "foto_url": "fotos/keratin-smooth-transformer-200ml.jpg?v=202612052339"
+    "foto_url": "fotos/keratin-smooth-transformer-200ml.jpg?v=202612071358"
   },
   {
     "id": "penetraitt-shampoo-1l",
@@ -501,7 +501,7 @@
     "ordem_destaque": null,
     "descricao": "Limpa os cabelos danificados ou sensibilizados por química e ajuda a deixá-los mais macios e resistentes.",
     "modo_de_uso": "Massageie nos cabelos molhados até formar espuma e enxágue bem.",
-    "foto_url": "fotos/penetraitt-shampoo-1l.jpg?v=202612052339"
+    "foto_url": "fotos/penetraitt-shampoo-1l.jpg?v=202612071358"
   },
   {
     "id": "penetraitt-cond-250ml",
@@ -515,7 +515,7 @@
     "ordem_destaque": null,
     "descricao": "Desembaraça os fios fragilizados e ajuda a suavizar o comprimento e as pontas após a lavagem.",
     "modo_de_uso": "Distribua pelo comprimento e pelas pontas úmidas após lavar. Deixe agir por cerca de 2 minutos e enxágue.",
-    "foto_url": "fotos/penetraitt-cond-250ml.jpg?v=202612052339"
+    "foto_url": "fotos/penetraitt-cond-250ml.jpg?v=202612071358"
   },
   {
     "id": "penetraitt-cond-1l",
@@ -529,7 +529,7 @@
     "ordem_destaque": null,
     "descricao": "Desembaraça os fios fragilizados e ajuda a suavizar o comprimento e as pontas após a lavagem.",
     "modo_de_uso": "Distribua pelo comprimento e pelas pontas úmidas após lavar. Deixe agir por cerca de 2 minutos e enxágue.",
-    "foto_url": "fotos/penetraitt-cond-1l.jpg?v=202612052339"
+    "foto_url": "fotos/penetraitt-cond-1l.jpg?v=202612071358"
   },
   {
     "id": "penetraitt-mascara-145ml",
@@ -543,7 +543,7 @@
     "ordem_destaque": null,
     "descricao": "Tratamento intensivo para fios danificados ou quimicamente tratados. Ajuda a recuperar a maciez e o brilho.",
     "modo_de_uso": "Retire o excesso de água após lavar e aplique no comprimento e nas pontas. Deixe agir por 2 a 3 minutos e enxágue bem.",
-    "foto_url": "fotos/penetraitt-mascara-145ml.jpg?v=202612052339"
+    "foto_url": "fotos/penetraitt-mascara-145ml.jpg?v=202612071358"
   },
   {
     "id": "penetraitt-mascara-500ml",
@@ -557,7 +557,7 @@
     "ordem_destaque": null,
     "descricao": "Tratamento intensivo para fios danificados ou quimicamente tratados. Ajuda a recuperar a maciez e o brilho.",
     "modo_de_uso": "Retire o excesso de água após lavar e aplique no comprimento e nas pontas. Deixe agir por 2 a 3 minutos e enxágue bem.",
-    "foto_url": "fotos/penetraitt-mascara-500ml.jpg?v=202612052339"
+    "foto_url": "fotos/penetraitt-mascara-500ml.jpg?v=202612071358"
   },
   {
     "id": "penetraitt-shampoo-250ml",
@@ -571,7 +571,7 @@
     "ordem_destaque": null,
     "descricao": "Limpa os cabelos danificados ou sensibilizados por química e ajuda a deixá-los mais macios e resistentes.",
     "modo_de_uso": "Massageie nos cabelos molhados até formar espuma e enxágue bem.",
-    "foto_url": "fotos/penetraitt-shampoo-250ml.jpg?v=202612052339"
+    "foto_url": "fotos/penetraitt-shampoo-250ml.jpg?v=202612071358"
   },
   {
     "id": "enrich-cond-200ml",
@@ -585,7 +585,7 @@
     "ordem_destaque": null,
     "descricao": "Condicionador nutritivo que facilita o desembaraço e deixa o comprimento mais macio.",
     "modo_de_uso": "Após o shampoo, aplique no comprimento e nas pontas dos fios úmidos. Enxágue bem.",
-    "foto_url": "fotos/enrich-cond-200ml.jpg?v=202612052339"
+    "foto_url": "fotos/enrich-cond-200ml.jpg?v=202612071358"
   },
   {
     "id": "enrich-cond-1l",
@@ -599,7 +599,7 @@
     "ordem_destaque": null,
     "descricao": "Condicionador nutritivo que facilita o desembaraço e deixa o comprimento mais macio.",
     "modo_de_uso": "Após o shampoo, aplique no comprimento e nas pontas dos fios úmidos. Enxágue bem.",
-    "foto_url": "fotos/enrich-cond-1l.jpg?v=202612052339"
+    "foto_url": "fotos/enrich-cond-1l.jpg?v=202612071358"
   },
   {
     "id": "enrich-shampoo-250ml",
@@ -613,7 +613,7 @@
     "ordem_destaque": null,
     "descricao": "Limpa suavemente e ajuda a devolver maciez e movimento aos cabelos secos ou ressecados.",
     "modo_de_uso": "Massageie nos cabelos molhados até formar espuma e enxágue bem.",
-    "foto_url": "fotos/enrich-shampoo-250ml.jpg?v=202612052339"
+    "foto_url": "fotos/enrich-shampoo-250ml.jpg?v=202612071358"
   },
   {
     "id": "enrich-shampoo-1l",
@@ -627,7 +627,7 @@
     "ordem_destaque": null,
     "descricao": "Limpa suavemente e ajuda a devolver maciez e movimento aos cabelos secos ou ressecados.",
     "modo_de_uso": "Massageie nos cabelos molhados até formar espuma e enxágue bem.",
-    "foto_url": "fotos/enrich-shampoo-1l.jpg?v=202612052339"
+    "foto_url": "fotos/enrich-shampoo-1l.jpg?v=202612071358"
   },
   {
     "id": "enrich-warming-150ml",
@@ -641,7 +641,7 @@
     "ordem_destaque": null,
     "descricao": "Máscara de ação rápida que aquece ao ser massageada nos fios e ajuda a devolver maciez aos cabelos ressecados.",
     "modo_de_uso": "Após o shampoo, aplique nos fios úmidos e massageie até aquecer. Deixe agir por 30 segundos e enxágue.",
-    "foto_url": "fotos/enrich-warming-150ml.jpg?v=202612052339"
+    "foto_url": "fotos/enrich-warming-150ml.jpg?v=202612071358"
   },
   {
     "id": "enrich-mascara-150ml",
@@ -655,7 +655,7 @@
     "ordem_destaque": null,
     "descricao": "Máscara de nutrição intensa para cabelos secos. Ajuda a deixar os fios macios e mais fáceis de pentear.",
     "modo_de_uso": "Aplique no comprimento e nas pontas dos cabelos lavados e úmidos. Deixe agir por 5 minutos e enxágue.",
-    "foto_url": "fotos/enrich-mascara-150ml.jpg?v=202612052339"
+    "foto_url": "fotos/enrich-mascara-150ml.jpg?v=202612071358"
   },
   {
     "id": "enrich-mascara-500ml",
@@ -669,7 +669,7 @@
     "ordem_destaque": null,
     "descricao": "Máscara de nutrição intensa para cabelos secos. Ajuda a deixar os fios macios e mais fáceis de pentear.",
     "modo_de_uso": "Aplique no comprimento e nas pontas dos cabelos lavados e úmidos. Deixe agir por 5 minutos e enxágue.",
-    "foto_url": "fotos/enrich-mascara-500ml.jpg?v=202612052339"
+    "foto_url": "fotos/enrich-mascara-500ml.jpg?v=202612071358"
   },
   {
     "id": "acai-oil-60ml",
@@ -683,7 +683,7 @@
     "ordem_destaque": null,
     "descricao": "Óleo de tratamento com açaí que ajuda a controlar o frizz e dá brilho e maciez ao comprimento e às pontas.",
     "modo_de_uso": "Espalhe algumas gotas no comprimento e nas pontas dos cabelos úmidos ou secos. Deixe nos fios.",
-    "foto_url": "fotos/acai-oil-60ml.jpg?v=202612052339"
+    "foto_url": "fotos/acai-oil-60ml.jpg?v=202612071358"
   },
   {
     "id": "acai-oil-110ml",
@@ -697,7 +697,7 @@
     "ordem_destaque": null,
     "descricao": "Óleo de tratamento com açaí que ajuda a controlar o frizz e dá brilho e maciez ao comprimento e às pontas.",
     "modo_de_uso": "Espalhe algumas gotas no comprimento e nas pontas dos cabelos úmidos ou secos. Deixe nos fios.",
-    "foto_url": "fotos/acai-oil-110ml.jpg?v=202612052339"
+    "foto_url": "fotos/acai-oil-110ml.jpg?v=202612071358"
   },
   {
     "id": "metal-detox-mascara",
@@ -711,7 +711,7 @@
     "ordem_destaque": null,
     "descricao": "Tratamento com glicoamina que ajuda a proteger os fios da quebra associada ao acúmulo de metais. Deixa o cabelo mais macio.",
     "modo_de_uso": "Após lavar, aplique no comprimento e nas pontas. Deixe agir por 1 minuto e enxágue bem.",
-    "foto_url": "fotos/metal-detox-mascara.jpg?v=202612052339"
+    "foto_url": "fotos/metal-detox-mascara.jpg?v=202612071358"
   },
   {
     "id": "metal-detox-shampoo",
@@ -725,7 +725,7 @@
     "ordem_destaque": null,
     "descricao": "Shampoo com glicoamina que ajuda a remover partículas metálicas acumuladas nos fios e a preservar o brilho da cor.",
     "modo_de_uso": "Distribua nos fios molhados, massageie até espumar e enxágue bem.",
-    "foto_url": "fotos/metal-detox-shampoo.jpg?v=202612052339"
+    "foto_url": "fotos/metal-detox-shampoo.jpg?v=202612071358"
   },
   {
     "id": "vitamino-cond-200ml",
@@ -739,6 +739,6 @@
     "ordem_destaque": null,
     "descricao": "Condicionador com resveratrol que ajuda a preservar a cor dos cabelos tingidos. Facilita o desembaraço e deixa os fios mais macios.",
     "modo_de_uso": "Após o shampoo, aplique no comprimento e nas pontas úmidas. Enxágue bem.",
-    "foto_url": "fotos/vitamino-cond-200ml.jpg?v=202612052339"
+    "foto_url": "fotos/vitamino-cond-200ml.jpg?v=202612071358"
   }
 ]

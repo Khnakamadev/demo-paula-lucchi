@@ -52,16 +52,81 @@ function precoProduto(produto) {
   return `<span class="preco">${moeda(produto.preco)}</span>${antigo}`;
 }
 
+function botaoAdicionar(produto, id, nome) {
+  return produto.estoque ? `<button class="adicionar-direto" type="button" data-adicionar="${id}"
+    aria-label="Adicionar ${nome}" aria-disabled="${saldoProduto(produto) <= 0}">+ Adicionar</button>` : '';
+}
+
 function cartao(produto) {
   const selo = !produto.estoque ? 'Esgotado' : produto.destaque ? 'Destaque' : '';
   const id = escapar(produto.id);
   const nome = escapar(produto.nome);
-  const acao = produto.estoque ? `<button class="adicionar-direto" type="button" data-adicionar="${id}"
-    aria-label="Adicionar ${nome}" aria-disabled="${saldoProduto(produto) <= 0}">+ Adicionar</button>` : '';
+  const acao = botaoAdicionar(produto, id, nome);
   return `<article class="card"><button class="card-detalhes" type="button" data-produto="${id}">
     ${imagem(produto)}${selo ? `<span class="selo">${selo}</span>` : ''}
     ${produto.marca ? `<span class="produto-marca">${escapar(produto.marca)}</span>` : ''}
     <span class="produto-nome">${nome}</span>${precoProduto(produto)}</button>${acao}</article>`;
+}
+
+function cartaoDestaque(produto, indice) {
+  const id = escapar(produto.id);
+  const nome = escapar(produto.nome);
+  const numero = String(indice + 1).padStart(2, '0');
+  const [primeiraFrase, segundaFrase] = String(produto.descricao ?? '').trim().split(/(?<=[.!?])\s+/);
+  const beneficio = segundaFrase || primeiraFrase;
+  return `<li class="destaque-card">
+    <button class="destaque-detalhes" type="button" data-produto="${id}" aria-label="Ver detalhes de ${nome}">
+      <span class="destaque-foto">${imagem(produto)}<span class="destaque-numero" aria-hidden="true">${numero}</span></span>
+      ${produto.marca ? `<span class="destaque-marca">${escapar(produto.marca)}</span>` : ''}
+      <span class="destaque-nome">${nome}</span>
+    </button>
+    ${beneficio ? `<p class="destaque-beneficio">${escapar(beneficio)}</p>` : ''}
+    <p class="destaque-preco">${precoProduto(produto)}</p>
+    ${botaoAdicionar(produto, id, nome) || '<span class="destaque-esgotado">Esgotado</span>'}
+  </li>`;
+}
+
+function mostrarMensagemDestaques(mensagem) {
+  $('destaques-mensagem').textContent = mensagem;
+  $('destaques-mensagem').hidden = false;
+}
+
+function montarDestaques() {
+  const destaques = produtos.filter(produto => produto.destaque)
+    .sort((a, b) => a.ordem_destaque - b.ordem_destaque).slice(0, 4);
+  if (!destaques.length) {
+    mostrarMensagemDestaques('Nenhum destaque no momento.');
+    return;
+  }
+
+  const lista = $('destaques');
+  lista.innerHTML = destaques.map(cartaoDestaque).join('');
+  lista.hidden = false;
+  if (destaques.length === 1) return;
+
+  const pontos = $('destaques-pontos');
+  pontos.innerHTML = destaques.map((produto, indice) =>
+    `<button type="button" aria-controls="destaques" aria-label="Mostrar destaque ${indice + 1}: ${escapar(produto.nome)}"></button>`).join('');
+  pontos.hidden = false;
+
+  const botoes = [...pontos.children];
+  const cartoes = [...lista.children];
+  let ativo = 0;
+  botoes[ativo].setAttribute('aria-current', 'true');
+  const posicao = indice => cartoes[indice].offsetLeft - cartoes[0].offsetLeft;
+
+  botoes.forEach((botao, indice) => botao.addEventListener('click', () => {
+    lista.scrollLeft = posicao(indice);
+  }));
+  lista.addEventListener('scroll', () => {
+    if (!lista.clientWidth) return;
+    const passo = posicao(1);
+    const indice = Math.max(0, Math.min(botoes.length - 1, Math.round(lista.scrollLeft / passo)));
+    if (indice === ativo) return;
+    botoes[ativo].removeAttribute('aria-current');
+    ativo = indice;
+    botoes[ativo].setAttribute('aria-current', 'true');
+  }, { passive: true });
 }
 
 function montarCatalogo() {
@@ -541,12 +606,11 @@ carregarCatalogo().then(dados => {
   restaurarCarrinho();
   $('cupom').value = cupom;
   montarCarrinho();
-  const destaques = produtos.filter(produto => produto.destaque).sort((a, b) => a.ordem_destaque - b.ordem_destaque);
-  $('destaques').innerHTML = destaques.map(cartao).join('') || '<p>Nenhum destaque no momento.</p>';
+  montarDestaques();
   montarCatalogo();
 }).catch(() => {
   $('resultado').textContent = 'O catálogo está indisponível no momento.';
-  $('destaques').textContent = 'Os destaques estarão disponíveis quando o catálogo carregar.';
+  mostrarMensagemDestaques('Os destaques estarão disponíveis quando o catálogo carregar.');
   ['busca', 'categoria', 'ordem'].forEach(id => { $(id).disabled = true; });
   $('categorias').querySelectorAll('button').forEach(botao => { botao.disabled = true; });
 });
